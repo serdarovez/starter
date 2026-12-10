@@ -13,6 +13,7 @@ import type { CallStatus, QuickMessageKey } from '../../core/types';
 import { useT, type TKey } from '../../i18n';
 import { useApp } from '../../store/app';
 import { useTheme } from '../../theme';
+import { Icon } from '../../components/Icon';
 
 const STEPS: { status: CallStatus; label: TKey }[] = [
   { status: 'received', label: 'stReceived' },
@@ -90,7 +91,7 @@ export default function Tracking() {
           hitSlop={10}
           style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ color: c.brand, fontSize: fs(18), fontWeight: '800' }}>⌂</Text>
+          <Icon name="home" size={18} color={c.brand} />
         </Pressable>
       }>
       <PriorityBadge priority={priority} reasons={call.triage.reasons} />
@@ -111,7 +112,7 @@ export default function Tracking() {
           return (
             <View key={st.status} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: done ? c.ok : c.line, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{done ? '✓' : i + 1}</Text>
+                {done ? <Icon name="check" size={13} color="#fff" strokeWidth={3.2} /> : <Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{i + 1}</Text>}
               </View>
               <Text style={{ fontSize: fs(16), color: done ? c.ink : c.muted, fontWeight: done ? '700' : '400' }}>{t(st.label)}</Text>
             </View>
@@ -119,12 +120,15 @@ export default function Tracking() {
         })}
         {status === 'received' ? <P muted>{t('waitingDispatcher')}</P> : null}
         {status === 'dispatched' && view?.brigade ? (
-          <Text style={{ fontSize: fs(26), fontWeight: '900', color: c.ink }}>
-            🚑 {t('ambulanceEta', { min: Math.max(1, Math.round(view.brigade.etaMin)) })}{' '}
-            <Text style={{ fontSize: fs(13), fontWeight: '400', color: c.muted }}>({t('estimate')})</Text>
-          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Icon name="ambulance" size={28} color={c.danger} />
+            <Text style={{ fontSize: fs(26), fontWeight: '900', color: c.ink, flexShrink: 1 }}>
+              {t('ambulanceEta', { min: Math.max(1, Math.round(view.brigade.etaMin)) })}{' '}
+              <Text style={{ fontSize: fs(13), fontWeight: '400', color: c.muted }}>({t('estimate')})</Text>
+            </Text>
+          </View>
         ) : null}
-        {view?.hospitalName ? <P>🏥 {t('hospital', { name: view.hospitalName })}</P> : null}
+        {view?.hospitalName ? <P icon="hospital">{t('hospital', { name: view.hospitalName })}</P> : null}
         {finished ? <P muted>{status === 'cancelled' ? t('stCancelled') : t('stClosed')}</P> : null}
       </Card>
 
@@ -132,8 +136,7 @@ export default function Tracking() {
       {!finished && (cprVol || aedVol || view?.cprStartedAt) ? (
         <Card tone="brand">
           {cprVol ? (
-            <P>
-              ♥{' '}
+            <P icon="heart">
               {cprVol.phase === 'on_scene' || cprVol.phase === 'released'
                 ? t('volunteerOnScene')
                 : cprVol.positionKnown === false
@@ -142,7 +145,7 @@ export default function Tracking() {
             </P>
           ) : null}
           {aedVol ? (
-            <P>⚡ {view?.aedOnScene ? t('aedOnScene') : t('aedComing', { min: Math.max(1, Math.round(aedVol.etaMin)) })}</P>
+            <P icon="aed" iconColor={c.ok}>{view?.aedOnScene ? t('aedOnScene') : t('aedComing', { min: Math.max(1, Math.round(aedVol.etaMin)) })}</P>
           ) : null}
           {view?.cprStartedAt ? <P muted>{t('cprStarted', { time: fmtTime(view.cprStartedAt) })}</P> : null}
           {view?.simulated ? <P muted size={12}>{t('simulatedTag')}</P> : null}
@@ -151,9 +154,9 @@ export default function Tracking() {
 
       {!finished && points.length > 0 ? <MapPanel points={points} /> : null}
 
-      {!finished && arrest ? <Btn label={`♥ ${t('startCpr')}`} variant="danger" big onPress={() => router.push('/patient/cpr')} /> : null}
+      {!finished && arrest ? <Btn label={t('startCpr')} icon="heartPulse" variant="danger" big onPress={() => router.push('/patient/cpr')} /> : null}
 
-      {!finished ? <Btn label={t('aedLink')} variant="ghost" onPress={() => router.push('/aed')} /> : null}
+      {!finished ? <Btn label={t('aedLink')} icon="aed" variant="ghost" onPress={() => router.push('/aed')} /> : null}
 
       {consentFamily && medicalId?.emergencyContactPhone && status !== 'received' && status !== 'cancelled' ? (
         <FamilyNotify
@@ -178,7 +181,7 @@ export default function Tracking() {
 
       {!finished && call.stroke ? (
         <Card tone="warn">
-          <P>{t('strokeCard', { onset: t(`onset_${call.stroke.onset}`) })}</P>
+          <P icon="brain">{t('strokeCard', { onset: t(`onset_${call.stroke.onset}`) })}</P>
         </Card>
       ) : null}
       {!finished && !call.stroke ? <FirstAidCards category={call.answers.category} suspectedArrest={arrest} /> : null}
@@ -218,7 +221,7 @@ export default function Tracking() {
 
       {finished ? (
         <Card tone="ok">
-          <P>🔒 {t('locationEnded')}</P>
+          <P icon="lock">{t('locationEnded')}</P>
         </Card>
       ) : null}
 

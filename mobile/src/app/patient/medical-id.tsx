@@ -42,8 +42,8 @@ export default function MedicalId() {
 
   return (
     <Screen title={t('medicalIdTitle')}>
-      <P muted size={13}>
-        🔒 {t('mStoredLocal')}
+      <P muted size={13} icon="lock">
+        {t('mStoredLocal')}
       </P>
       <Card>
         {FIELDS.map((f) => (
@@ -58,7 +58,7 @@ export default function MedicalId() {
             />
           </View>
         ))}
-        {devTools ? <Btn label={`🛠 ${t('mDemoFill')}`} variant="ghost" onPress={() => setForm(DEMO)} /> : null}
+        {devTools ? <Btn label={t('mDemoFill')} icon="wrench" variant="ghost" onPress={() => setForm(DEMO)} /> : null}
         <Btn
           label={t('save')}
           disabled={!hasData}

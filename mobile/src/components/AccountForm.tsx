@@ -90,8 +90,8 @@ export function AccountForm({ role, submitLabel, onSignedIn }: { role: AccountRo
         </Text>
       ) : null}
       {busy ? <ActivityIndicator /> : <Btn label={submitLabel ?? t('accSignIn')} disabled={!id.trim() || !pin.trim()} onPress={() => void submit()} />}
-      <P muted size={12}>
-        🔒 {t('accPrivacy')}
+      <P muted size={12} icon="lock">
+        {t('accPrivacy')}
       </P>
     </View>
   );

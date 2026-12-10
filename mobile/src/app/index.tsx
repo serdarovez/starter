@@ -5,6 +5,7 @@ import { EMERGENCY_PHONE } from '../core/sms';
 import { useT } from '../i18n';
 import { useApp, useHydrated } from '../store/app';
 import { useTheme } from '../theme';
+import { Icon, type IconName } from '../components/Icon';
 
 export default function Home() {
   const { t } = useT();
@@ -54,14 +55,14 @@ export default function Home() {
           hitSlop={10}
           style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.card, borderWidth: 1, borderColor: c.line, alignItems: 'center', justifyContent: 'center' }}
         >
-          <Text style={{ fontSize: fs(18), color: c.ink }}>⚙︎</Text>
+          <Icon name="settings" size={20} color={c.ink} />
         </Pressable>
       </View>
 
       {activeCall ? (
-        <Banner icon="🚑" text={t('activeCall')} action={t('openTracking')} tone={c.danger} onPress={() => router.push('/patient/tracking')} />
+        <Banner icon="ambulance" text={t('activeCall')} action={t('openTracking')} tone={c.danger} onPress={() => router.push('/patient/tracking')} />
       ) : null}
-      {mission ? <Banner icon="♥" text={t('vActiveMission')} action={t('openTracking')} tone={c.brand} onPress={() => router.push('/volunteer/mission')} /> : null}
+      {mission ? <Banner icon="heart" text={t('vActiveMission')} action={t('openTracking')} tone={c.brand} onPress={() => router.push('/volunteer/mission')} /> : null}
 
       {/* emergency */}
       <Pressable
@@ -113,13 +114,13 @@ export default function Home() {
         })}
       >
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontSize: fs(26), color: '#fff' }}>♥</Text>
+          <Icon name="heart" size={26} color="#fff" fill="#fff" />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: '#fff', fontSize: fs(19), fontWeight: '800' }}>{t('roleVolunteer')}</Text>
           <Text style={{ color: '#fff', fontSize: fs(14), opacity: 0.92, marginTop: 2 }}>{t('roleVolunteerSub')}</Text>
         </View>
-        <Text style={{ color: '#fff', fontSize: fs(26), opacity: 0.8 }}>›</Text>
+        <Icon name="chevronRight" size={24} color="rgba(255,255,255,0.85)" />
       </Pressable>
 
       {/* direct phone call — always available, also without internet */}
@@ -140,7 +141,7 @@ export default function Home() {
           opacity: pressed ? 0.8 : 1,
         })}
       >
-        <Text style={{ fontSize: fs(18) }}>📞</Text>
+        <Icon name="phone" size={20} color={c.danger} />
         <Text style={{ color: c.danger, fontSize: fs(17), fontWeight: '800' }}>{t('call03', { n: EMERGENCY_PHONE })}</Text>
       </Pressable>
 
@@ -148,16 +149,16 @@ export default function Home() {
         {t('homeTools')}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <Tile icon="📖" title={t('tileGuide')} sub={t('tileGuideSub')} onPress={() => router.push('/guide')} />
-        <Tile icon="⚡" title={t('tileAed')} sub={t('tileAedSub')} onPress={() => router.push('/aed')} />
-        <Tile icon="🧠" title={t('tileStroke')} sub={t('tileStrokeSub')} onPress={() => router.push('/guide/fast')} />
-        <Tile icon="🪪" title={t('tileMedId')} sub={t('tileMedIdSub')} onPress={() => router.push('/patient/medical-id')} />
+        <Tile icon="book" title={t('tileGuide')} sub={t('tileGuideSub')} onPress={() => router.push('/guide')} />
+        <Tile icon="aed" title={t('tileAed')} sub={t('tileAedSub')} onPress={() => router.push('/aed')} />
+        <Tile icon="brain" title={t('tileStroke')} sub={t('tileStrokeSub')} onPress={() => router.push('/guide/fast')} />
+        <Tile icon="idCard" title={t('tileMedId')} sub={t('tileMedIdSub')} onPress={() => router.push('/patient/medical-id')} />
       </View>
 
       {devTools ? (
         <Card style={{ marginTop: 8 }}>
-          <P muted size={12}>
-            🛠 {t('sAbout')}
+          <P muted size={12} icon="wrench">
+            {t('sAbout')}
           </P>
         </Card>
       ) : null}
@@ -165,7 +166,7 @@ export default function Home() {
   );
 }
 
-function Banner({ icon, text, action, tone, onPress }: { icon: string; text: string; action: string; tone: string; onPress: () => void }) {
+function Banner({ icon, text, action, tone, onPress }: { icon: IconName; text: string; action: string; tone: string; onPress: () => void }) {
   const { c, fs } = useTheme();
   return (
     <Pressable
@@ -183,14 +184,15 @@ function Banner({ icon, text, action, tone, onPress }: { icon: string; text: str
         opacity: pressed ? 0.85 : 1,
       })}
     >
-      <Text style={{ fontSize: fs(20) }}>{icon}</Text>
+      <Icon name={icon} size={22} color={tone} />
       <Text style={{ flex: 1, fontSize: fs(15), fontWeight: '700', color: c.ink }}>{text}</Text>
-      <Text style={{ fontSize: fs(14), fontWeight: '800', color: tone }}>{action} ›</Text>
+      <Text style={{ fontSize: fs(14), fontWeight: '800', color: tone }}>{action}</Text>
+      <Icon name="chevronRight" size={16} color={tone} />
     </Pressable>
   );
 }
 
-function Tile({ icon, title, sub, onPress }: { icon: string; title: string; sub: string; onPress: () => void }) {
+function Tile({ icon, title, sub, onPress }: { icon: IconName; title: string; sub: string; onPress: () => void }) {
   const { c, fs, hc } = useTheme();
   return (
     <Pressable
@@ -216,7 +218,7 @@ function Tile({ icon, title, sub, onPress }: { icon: string; title: string; sub:
       })}
     >
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ fontSize: fs(20) }}>{icon}</Text>
+        <Icon name={icon} size={21} color={c.brand} />
       </View>
       <Text style={{ fontSize: fs(15), fontWeight: '800', color: c.ink }}>{title}</Text>
       <Text style={{ fontSize: fs(12), color: c.muted }} numberOfLines={2}>

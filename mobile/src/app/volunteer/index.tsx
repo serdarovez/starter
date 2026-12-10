@@ -11,12 +11,13 @@ import type { VolunteerKind, VolunteerProfile } from '../../core/types';
 import { useT } from '../../i18n';
 import { useApp } from '../../store/app';
 import { useTheme } from '../../theme';
+import { Icon, type IconName } from '../../components/Icon';
 
-const KINDS: { key: VolunteerKind; icon: string }[] = [
-  { key: 'student', icon: '🎓' },
-  { key: 'nurse', icon: '🩺' },
-  { key: 'doctor', icon: '👨‍⚕️' },
-  { key: 'village_health_worker', icon: '🏡' },
+const KINDS: { key: VolunteerKind; icon: IconName }[] = [
+  { key: 'student', icon: 'graduation' },
+  { key: 'nurse', icon: 'stethoscope' },
+  { key: 'doctor', icon: 'stethoscope' },
+  { key: 'village_health_worker', icon: 'home' },
 ];
 
 export default function VolunteerHome() {
@@ -77,8 +78,8 @@ export default function VolunteerHome() {
           </Card>
         ) : (
           <>
-            <P muted size={13}>
-              🔒 {t('vPrivacy')}
+            <P muted size={13} icon="lock">
+              {t('vPrivacy')}
             </P>
             <Btn label={t('vRegister')} disabled={!validDate} onPress={() => register()} />
           </>
@@ -102,11 +103,13 @@ export default function VolunteerHome() {
 
       <Card>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-          <Text style={{ fontSize: fs(40) }}>{KINDS.find((k) => k.key === v.kind)?.icon}</Text>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={KINDS.find((k) => k.key === v.kind)?.icon ?? 'heart'} size={28} color={c.brand} />
+          </View>
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: fs(20), fontWeight: '800', color: c.ink }}>{v.displayName}</Text>
             <Text style={{ fontSize: fs(14), color: c.muted }}>
-              {t(`kind_${v.kind}`)} · {v.verified ? `✓ ${t('vVerified')}` : t('vNotVerified')}
+              {t(`kind_${v.kind}`)} · {v.verified ? t('vVerified') : t('vNotVerified')}
             </Text>
             <Text style={{ fontSize: fs(13), color: expired ? c.danger : c.muted }}>
               YÝR ≤ {v.certificateValidUntil}
@@ -124,10 +127,10 @@ export default function VolunteerHome() {
           {badgesFor(v, today).map((b) => (
             <View
               key={b.id}
-              accessibilityLabel={`${t(`badge_${b.id}`)}${b.earned ? '' : ' 🔒'}`}
+              accessibilityLabel={`${t(`badge_${b.id}`)}${b.earned ? '' : ` (${t('badgeLocked')})`}`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: b.earned ? c.brandSoft : c.bg, opacity: b.earned ? 1 : 0.45 }}
             >
-              <Text style={{ fontSize: fs(16) }}>{BADGE_ICON[b.id]}</Text>
+              <Icon name={b.earned ? BADGE_ICON[b.id] : 'lock'} size={16} color={b.earned ? c.brand : c.muted} />
               <Text style={{ fontSize: fs(13), fontWeight: '700', color: c.ink }}>{t(`badge_${b.id}`)}</Text>
             </View>
           ))}
@@ -156,20 +159,21 @@ export default function VolunteerHome() {
         />
       </Card>
 
-      <Btn label={`🫀 ${t('vTraining')}`} variant="outline" onPress={() => router.push('/volunteer/training')} />
-      <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
-      <Btn label={t('guideLink')} variant="outline" onPress={() => router.push('/guide')} />
+      <Btn label={t('vTraining')} icon="heartPulse" variant="outline" onPress={() => router.push('/volunteer/training')} />
+      <Btn label={t('aedLink')} icon="aed" variant="outline" onPress={() => router.push('/aed')} />
+      <Btn label={t('guideLink')} icon="book" variant="outline" onPress={() => router.push('/guide')} />
       {s.settings.devTools ? (
         <Btn
-          label={`🛠 ${t('vDemoAlert')}`}
+          label={t('vDemoAlert')}
+          icon="wrench"
           variant="ghost"
           disabled={!s.available || !!s.mission}
           onPress={() => service.send({ type: 'demo.trigger_alert', volunteerId: v.id })}
         />
       ) : null}
 
-      <P muted size={13}>
-        🔒 {t('vPrivacy')}
+      <P muted size={13} icon="lock">
+        {t('vPrivacy')}
       </P>
       <Btn label={t('vResetProfile')} variant="ghost" onPress={() => s.set({ volunteer: undefined, available: false, mission: undefined, alert: undefined })} />
     </Screen>

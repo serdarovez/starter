@@ -9,16 +9,17 @@ import { canSkipRedFlag, hasRedFlagQuestion, triage } from '../../core/triage';
 import type { Breathing, Category, TriageAnswers, YesNoUnknown } from '../../core/types';
 import { useT, type TKey } from '../../i18n';
 import { useApp } from '../../store/app';
+import type { IconName } from '../../components/Icon';
 
 type Step = 'category' | 'conscious' | 'breathing' | 'redFlag' | 'sending';
 
-const CATEGORIES: { key: Category; icon: string; label: TKey }[] = [
-  { key: 'heart', icon: '❤️', label: 'catHeart' },
-  { key: 'trauma', icon: '🩸', label: 'catTrauma' },
-  { key: 'breathing', icon: '🫁', label: 'catBreathing' },
-  { key: 'child', icon: '🧒', label: 'catChild' },
-  { key: 'obstetric', icon: '🤰', label: 'catObstetric' },
-  { key: 'other', icon: '➕', label: 'catOther' },
+const CATEGORIES: { key: Category; icon: IconName; label: TKey }[] = [
+  { key: 'heart', icon: 'heart', label: 'catHeart' },
+  { key: 'trauma', icon: 'droplet', label: 'catTrauma' },
+  { key: 'breathing', icon: 'wind', label: 'catBreathing' },
+  { key: 'child', icon: 'baby', label: 'catChild' },
+  { key: 'obstetric', icon: 'family', label: 'catObstetric' },
+  { key: 'other', icon: 'plus', label: 'catOther' },
 ];
 
 const RED_FLAG_Q: Record<Exclude<Category, 'other'>, TKey> = {
@@ -83,9 +84,9 @@ export default function Triage() {
 
   const yn = (onPick: (v: YesNoUnknown) => void) => (
     <Grid>
-      <Choice label={t('yes')} icon="✅" onPress={() => onPick('yes')} />
-      <Choice label={t('no')} icon="❌" onPress={() => onPick('no')} tone="danger" />
-      <Choice label={t('dontKnow')} icon="❔" onPress={() => onPick('unknown')} />
+      <Choice label={t('yes')} icon="check" onPress={() => onPick('yes')} />
+      <Choice label={t('no')} icon="x" onPress={() => onPick('no')} tone="danger" />
+      <Choice label={t('dontKnow')} icon="help" onPress={() => onPick('unknown')} />
     </Grid>
   );
 
@@ -116,11 +117,11 @@ export default function Triage() {
           <Grid>
             {(
               [
-                ['normal', '🙂', 'brNormal'],
-                ['difficult', '😮‍💨', 'brDifficult'],
-                ['none', '⛔', 'brNone'],
-                ['unknown', '❔', 'dontKnow'],
-              ] as [Breathing, string, TKey][]
+                ['normal', 'smile', 'brNormal'],
+                ['difficult', 'wind', 'brDifficult'],
+                ['none', 'ban', 'brNone'],
+                ['unknown', 'help', 'dontKnow'],
+              ] as [Breathing, IconName, TKey][]
             ).map(([v, icon, label]) => (
               <Choice key={v} label={t(label)} icon={icon} tone={v === 'none' ? 'danger' : undefined} onPress={() => answer({ breathing: v }, 'redFlag')} />
             ))}
@@ -148,9 +149,9 @@ export default function Triage() {
             <>
               <P>{t('locationFailed')}</P>
               <Btn label={t('locRetry')} variant="outline" onPress={() => setLocTry((n) => n + 1)} />
-              <Btn label={`📞 ${t('call03', { n: EMERGENCY_PHONE })}`} variant="danger" onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
+              <Btn label={t('call03', { n: EMERGENCY_PHONE })} icon="phone" variant="danger" onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
               {devTools ? (
-                <Btn label={`🛠 ${t('useDemoLocation')}`} variant="ghost" onPress={() => setLoc({ position: demoPosition(), source: 'demo' })} />
+                <Btn label={t('useDemoLocation')} icon="wrench" variant="ghost" onPress={() => setLoc({ position: demoPosition(), source: 'demo' })} />
               ) : null}
             </>
           ) : null}
@@ -167,8 +168,8 @@ export default function Triage() {
         />
       )}
       {loc && step !== 'sending' ? (
-        <P muted size={12} center>
-          📍 {loc.source === 'demo' ? t('useDemoLocation') : t('locationFound', { m: Math.round(loc.accuracyM ?? 0) })}
+        <P muted size={12} center icon="pin">
+          {loc.source === 'demo' ? t('useDemoLocation') : t('locationFound', { m: Math.round(loc.accuracyM ?? 0) })}
         </P>
       ) : null}
     </Screen>

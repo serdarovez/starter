@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Priority, TriageReason } from '../core/types';
 import { useT } from '../i18n';
 import { priorityColors, useTheme } from '../theme';
+import { Icon, type IconName } from './Icon';
 import { useConnection } from './useConnection';
 
 export function Screen({
@@ -45,7 +46,7 @@ export function Screen({
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text style={{ fontSize: fs(22), color: c.brand, fontWeight: '700', marginTop: -2 }}>‹</Text>
+                  <Icon name="chevronLeft" size={20} color={c.brand} strokeWidth={2.6} />
                 </View>
               </View>
             </Pressable>
@@ -72,7 +73,10 @@ function ConnectionStrip() {
   if (offline) {
     return (
       <View accessibilityRole="alert" style={{ backgroundColor: c.warnSoft, paddingVertical: 8, paddingHorizontal: 16 }}>
-        <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '700', textAlign: 'center' }}>📵 {t('offlineBanner')}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Icon name="wifiOff" size={15} color={c.warn} />
+          <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '700', textAlign: 'center', flexShrink: 1 }}>{t('offlineBanner')}</Text>
+        </View>
       </View>
     );
   }
@@ -115,8 +119,10 @@ export function Btn({
   sub,
   accessibilityLabel,
   color,
+  icon,
 }: {
   label: string;
+  icon?: IconName;
   color?: string; // text colour override, e.g. white on a coloured background
   onPress: () => void;
   variant?: BtnVariant;
@@ -149,7 +155,10 @@ export function Btn({
         style,
       ]}
     >
-      <Text style={{ color: fg, fontSize: fs(big ? 20 : 17), fontWeight: '700', textAlign: 'center' }}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+        {icon ? <Icon name={icon} size={big ? 22 : 19} color={fg} /> : null}
+        <Text style={{ color: fg, fontSize: fs(big ? 20 : 17), fontWeight: '700', textAlign: 'center', flexShrink: 1 }}>{label}</Text>
+      </View>
       {sub ? <Text style={{ color: fg, fontSize: fs(13), opacity: 0.9, textAlign: 'center', marginTop: 2 }}>{sub}</Text> : null}
     </Pressable>
   );
@@ -165,17 +174,59 @@ export function Card({ children, style, tone }: { children: ReactNode; style?: V
   );
 }
 
-export function H({ children, size = 20 }: { children: ReactNode; size?: number }) {
+export function H({
+  children,
+  size = 20,
+  icon,
+  iconColor,
+  color,
+}: {
+  children: ReactNode;
+  size?: number;
+  icon?: IconName;
+  iconColor?: string;
+  color?: string;
+}) {
   const { c, fs } = useTheme();
-  return <Text style={{ fontSize: fs(size), fontWeight: '800', color: c.ink, marginBottom: 8 }}>{children}</Text>;
+  const text = <Text style={{ fontSize: fs(size), fontWeight: '800', color: color ?? c.ink, marginBottom: icon ? 0 : 8, flexShrink: 1 }}>{children}</Text>;
+  if (!icon) return text;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+      <Icon name={icon} size={size + 2} color={iconColor ?? color ?? c.brand} />
+      {text}
+    </View>
+  );
 }
 
-export function P({ children, muted, size = 15, center }: { children: ReactNode; muted?: boolean; size?: number; center?: boolean }) {
+export function P({
+  children,
+  muted,
+  size = 15,
+  center,
+  icon,
+  iconColor,
+}: {
+  children: ReactNode;
+  muted?: boolean;
+  size?: number;
+  center?: boolean;
+  icon?: IconName;
+  iconColor?: string;
+}) {
   const { c, fs } = useTheme();
-  return (
-    <Text style={{ fontSize: fs(size), color: muted ? c.muted : c.ink, lineHeight: fs(size) * 1.4, textAlign: center ? 'center' : 'left' }}>
+  const text = (
+    <Text style={{ fontSize: fs(size), color: muted ? c.muted : c.ink, lineHeight: fs(size) * 1.4, textAlign: center ? 'center' : 'left', flexShrink: 1 }}>
       {children}
     </Text>
+  );
+  if (!icon) return text;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8, justifyContent: center ? 'center' : 'flex-start' }}>
+      <View style={{ height: fs(size) * 1.4, justifyContent: 'center' }}>
+        <Icon name={icon} size={size + 2} color={iconColor ?? (muted ? c.muted : c.brand)} />
+      </View>
+      {text}
+    </View>
   );
 }
 
@@ -201,18 +252,33 @@ export function PriorityBadge({ priority, reasons }: { priority: Priority; reaso
   const { c, fs } = useTheme();
   const { t } = useT();
   const pc = priorityColors(c, priority);
-  const icon = priority === 'P1' ? '▲' : priority === 'P2' ? '●' : '■';
+  const icon: IconName = priority === 'P1' ? 'alert' : priority === 'P2' ? 'dot' : 'square';
   return (
-    <View style={{ alignSelf: 'flex-start', backgroundColor: pc.bg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 }}>
-      <Text style={{ color: pc.fg, fontWeight: '700', fontSize: fs(14) }}>
-        {icon} {t(priority)}
+    <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: pc.bg, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, maxWidth: '100%' }}>
+      <Icon name={icon} size={14} color={pc.fg} fill={priority === 'P1' ? undefined : pc.fg} />
+      <Text style={{ color: pc.fg, fontWeight: '700', fontSize: fs(14), flexShrink: 1 }}>
+        {t(priority)}
         {reasons && reasons.length ? ` · ${reasons.map((r) => t(`reason_${r}`)).join(', ')}` : ''}
       </Text>
     </View>
   );
 }
 
-export function Choice({ label, icon, onPress, selected, tone }: { label: string; icon?: string; onPress: () => void; selected?: boolean; tone?: 'danger' }) {
+export function Choice({
+  label,
+  icon,
+  iconColor,
+  onPress,
+  selected,
+  tone,
+}: {
+  label: string;
+  icon?: IconName;
+  iconColor?: string;
+  onPress: () => void;
+  selected?: boolean;
+  tone?: 'danger';
+}) {
   const { c, fs, borderWidth } = useTheme();
   return (
     <Pressable
@@ -230,7 +296,11 @@ export function Choice({ label, icon, onPress, selected, tone }: { label: string
         },
       ]}
     >
-      {icon ? <Text style={{ fontSize: fs(34) }}>{icon}</Text> : null}
+      {icon ? (
+        <View style={{ width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: tone === 'danger' ? c.card : c.brandSoft }}>
+          <Icon name={icon} size={28} color={iconColor ?? (tone === 'danger' ? c.danger : c.brand)} />
+        </View>
+      ) : null}
       <Text style={{ fontSize: fs(16), fontWeight: '700', color: c.ink, textAlign: 'center', marginTop: icon ? 6 : 0 }}>{label}</Text>
     </Pressable>
   );

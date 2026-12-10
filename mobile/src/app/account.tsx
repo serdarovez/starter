@@ -6,6 +6,7 @@ import { serviceMode } from '../services';
 import { useT } from '../i18n';
 import { useApp } from '../store/app';
 import { useTheme } from '../theme';
+import { Icon } from '../components/Icon';
 
 /** Accounts on this device: the caller account and, for volunteers, their verified volunteer account. */
 export default function AccountScreen() {
@@ -20,7 +21,7 @@ export default function AccountScreen() {
     <View style={{ gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.okSoft, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: c.ok, fontSize: fs(18), fontWeight: '800' }}>✓</Text>
+          <Icon name="check" size={20} color={c.ok} strokeWidth={3} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ fontSize: fs(13), color: c.muted }}>{label}</Text>
@@ -40,7 +41,7 @@ export default function AccountScreen() {
       ) : null}
 
       <Card>
-        <H size={17}>📞 {t('accCaller')}</H>
+        <H size={17} icon="phone">{t('accCaller')}</H>
         <P muted size={13}>
           {t('accCallerHint')}
         </P>
@@ -55,7 +56,7 @@ export default function AccountScreen() {
       </Card>
 
       <Card>
-        <H size={17}>♥ {t('accVolunteer')}</H>
+        <H size={17} icon="heart">{t('accVolunteer')}</H>
         <P muted size={13}>
           {t('accVolunteerHint')}
         </P>

@@ -9,6 +9,7 @@ import { serviceMode } from '../services';
 import { useT } from '../i18n';
 import { useApp } from '../store/app';
 import { useTheme } from '../theme';
+import { Icon, type IconName } from '../components/Icon';
 
 export default function SettingsScreen() {
   const { t } = useT();
@@ -68,17 +69,18 @@ export default function SettingsScreen() {
 
       <Section title={t('account')}>
         <Row
-          icon="📞"
+          icon="phone"
           title={t('accCaller')}
           value={settings.patientActor || `${DEFAULT_PATIENT_ID} · ${t('accDefaultShort')}`}
           onPress={() => router.push('/account')}
         />
-        <Row icon="♥" title={t('accVolunteer')} value={settings.volunteerActor || t('accNotSignedIn')} onPress={() => router.push('/account')} />
+        <Row icon="heart" title={t('accVolunteer')} value={settings.volunteerActor || t('accNotSignedIn')} onPress={() => router.push('/account')} />
       </Section>
 
       <Section title={t('sAboutTitle')}>
         <Row
-          icon={online ? (conn === 'connected' ? '🟢' : '🟠') : '⚪'}
+          icon="dot"
+          iconColor={online ? (conn === 'connected' ? c.ok : c.warn) : c.muted}
           title={t('sService')}
           value={online ? (conn === 'connected' ? t('connConnected') : t('connDisconnected')) : t('connLocal')}
         />
@@ -91,7 +93,7 @@ export default function SettingsScreen() {
       </Section>
 
       {settings.devTools ? (
-        <Section title={`🛠 ${t('sDevTitle')}`}>
+        <Section title={t('sDevTitle')}>
           <Text style={label}>{t('sServer')}</Text>
           <TextInput
             value={url}
@@ -160,7 +162,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Row({ icon, title, value, onPress }: { icon: string; title: string; value: string; onPress?: () => void }) {
+function Row({ icon, iconColor, title, value, onPress }: { icon: IconName; iconColor?: string; title: string; value: string; onPress?: () => void }) {
   const { c, fs } = useTheme();
   return (
     <Pressable
@@ -169,14 +171,16 @@ function Row({ icon, title, value, onPress }: { icon: string; title: string; val
       disabled={!onPress}
       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, opacity: pressed ? 0.7 : 1 })}
     >
-      <Text style={{ fontSize: fs(20), width: 28, textAlign: 'center' }}>{icon}</Text>
+      <View style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: iconColor ? c.bg : c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={18} color={iconColor ?? c.brand} fill={icon === 'dot' ? iconColor : undefined} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={{ fontSize: fs(16), color: c.ink, fontWeight: '600' }}>{title}</Text>
         <Text style={{ fontSize: fs(13), color: c.muted }} numberOfLines={1}>
           {value}
         </Text>
       </View>
-      {onPress ? <Text style={{ fontSize: fs(22), color: c.muted }}>›</Text> : null}
+      {onPress ? <Icon name="chevronRight" size={18} color={c.muted} /> : null}
     </Pressable>
   );
 }

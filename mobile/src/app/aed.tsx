@@ -15,6 +15,7 @@ import { fetchRosterAeds } from '../services/api';
 import { useApp } from '../store/app';
 import type { AedPoint } from '../core/types';
 import { useTheme } from '../theme';
+import { Icon } from '../components/Icon';
 
 export default function AedFinder() {
   const { t } = useT();
@@ -72,7 +73,7 @@ export default function AedFinder() {
 
       {chosen ? (
         <Card tone={chosen.open ? 'ok' : 'warn'}>
-          <H size={17}>⚡ {chosen.aed.name}</H>
+          <H size={17} icon="aed" iconColor={c.ok}>{chosen.aed.name}</H>
           <P>
             {formatDistance(chosen.distanceM)} · {t('aedWalk', { min: Math.max(1, Math.round(chosen.walkMin)) })}
           </P>
@@ -98,7 +99,7 @@ export default function AedFinder() {
             }}
           >
             <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: r.open ? c.ok : c.muted, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: fs(16) }}>⚡</Text>
+              <Icon name="aed" size={18} color="#fff" fill="#fff" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontSize: fs(15), fontWeight: i === selected ? '800' : '600', color: c.ink }}>{r.aed.name}</Text>

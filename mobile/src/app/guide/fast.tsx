@@ -65,7 +65,7 @@ export default function FastCheck() {
       {noLocation ? (
         <Card tone="danger">
           <P>{t('locationFailed')}</P>
-          <Btn label={`📞 ${t('call03', { n: EMERGENCY_PHONE })}`} variant="danger" onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
+          <Btn label={t('call03', { n: EMERGENCY_PHONE })} icon="phone" variant="danger" onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
         </Card>
       ) : null}
 
@@ -73,7 +73,7 @@ export default function FastCheck() {
         <Card tone={positive ? 'danger' : 'ok'}>
           <PriorityBadge priority={result.triage.priority} reasons={result.triage.reasons} />
           <P>{positive ? t('fastPositive') : t('fastNegative')}</P>
-          <Btn label={positive ? t('fastSend') : t('fastSendAnyway')} variant={positive ? 'danger' : 'outline'} big={positive} disabled={sending} onPress={() => void send()} />
+          <Btn label={positive ? t('fastSend') : t('fastSendAnyway')} icon="siren" variant={positive ? 'danger' : 'outline'} big={positive} disabled={sending} onPress={() => void send()} />
         </Card>
       ) : null}
 
