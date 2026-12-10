@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Image, Pressable, Text, View } from 'react-native';
 import { Card, P, Screen } from '../components/ui';
 import { useT } from '../i18n';
-import { useApp } from '../store/app';
+import { useApp, useHydrated } from '../store/app';
 import { useTheme } from '../theme';
 
 export default function Home() {
@@ -12,6 +12,11 @@ export default function Home() {
   const setSettings = useApp((s) => s.setSettings);
   const activeCall = useApp((s) => s.activeCall);
   const mission = useApp((s) => s.mission);
+  const onboarded = useApp((s) => s.settings.onboarded);
+  const hydrated = useHydrated();
+
+  if (!hydrated) return null;
+  if (!onboarded) return <Redirect href="/welcome" />;
 
   return (
     <Screen
@@ -67,9 +72,10 @@ export default function Home() {
         onPress={() => router.push(mission ? '/volunteer/mission' : '/volunteer')}
       />
 
-      <Pressable accessibilityRole="button" onPress={() => router.push('/aed')} style={{ paddingVertical: 14, alignItems: 'center' }}>
-        <Text style={{ color: c.brand, fontSize: fs(16), fontWeight: '700' }}>{t('aedLink')}</Text>
-      </Pressable>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <QuickLink label={t('guideLink')} onPress={() => router.push('/guide')} />
+        <QuickLink label={t('aedLink')} onPress={() => router.push('/aed')} />
+      </View>
 
       <Card style={{ marginTop: 8 }}>
         <P muted size={12}>
@@ -103,6 +109,19 @@ function RoleCard({ tone, icon, title, sub, onPress }: { tone: string; icon: str
         <Text style={{ color: '#fff', fontSize: fs(22), fontWeight: '800' }}>{title}</Text>
         <Text style={{ color: '#fff', fontSize: fs(15), opacity: 0.92, marginTop: 2 }}>{sub}</Text>
       </View>
+    </Pressable>
+  );
+}
+
+function QuickLink({ label, onPress }: { label: string; onPress: () => void }) {
+  const { c, fs } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({ flex: 1, borderWidth: 1.5, borderColor: c.brand, borderRadius: 16, padding: 14, minHeight: 64, justifyContent: 'center', backgroundColor: c.card, opacity: pressed ? 0.8 : 1 })}
+    >
+      <Text style={{ color: c.brand, fontSize: fs(15), fontWeight: '700', textAlign: 'center' }}>{label}</Text>
     </Pressable>
   );
 }

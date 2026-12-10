@@ -1,7 +1,9 @@
 import { setAudioModeAsync, useAudioPlayer } from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import * as Speech from 'expo-speech';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Text, View } from 'react-native';
+import { coachingCue, pickVoiceLanguage } from '../core/voice';
 import { useT } from '../i18n';
 import { useTheme } from '../theme';
 import { Btn, Card, P, ToggleRow } from './ui';
@@ -11,10 +13,12 @@ const beepSource = require('../../assets/sounds/beep.wav');
 
 /** CPR metronome: visual pulse + haptic + optional click, 110/min, with a compression counter. */
 export function CprMetronome({ onStart, autoStart }: { onStart?: () => void; autoStart?: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { c, fs } = useTheme();
   const [running, setRunning] = useState(!!autoStart);
   const [sound, setSound] = useState(true);
+  const [voice, setVoice] = useState(true);
+  const [voiceLang, setVoiceLang] = useState<string>();
   const [count, setCount] = useState(0);
   const pulse = useRef(new Animated.Value(1)).current;
   const player = useAudioPlayer(beepSource);
@@ -23,6 +27,31 @@ export function CprMetronome({ onStart, autoStart }: { onStart?: () => void; aut
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
   }, []);
+
+  // spoken coaching: hands stay on the chest, eyes on the patient
+  useEffect(() => {
+    let alive = true;
+    Speech.getAvailableVoicesAsync()
+      .then((v) => alive && setVoiceLang(pickVoiceLanguage(lang, v)))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [lang]);
+  const say = (text: string) => {
+    if (voice && voiceLang) Speech.speak(text, { language: voiceLang, rate: 1.0 });
+  };
+  useEffect(() => {
+    if (running) say(t('cprVoiceStart'));
+    else void Speech.stop().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
+  useEffect(() => {
+    const cue = running ? coachingCue(count) : undefined;
+    if (cue) say(t(cue === 'swap' ? 'cprVoiceSwap' : 'cprVoiceKeep'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [count]);
+  useEffect(() => () => void Speech.stop().catch(() => {}), []);
 
   useEffect(() => {
     if (!running) return;
@@ -71,6 +100,7 @@ export function CprMetronome({ onStart, autoStart }: { onStart?: () => void; aut
       </View>
       <Btn label={running ? t('cprStop') : t('cprStart')} variant={running ? 'outline' : 'danger'} big onPress={() => setRunning((r) => !r)} />
       <ToggleRow label={t('cprSound')} value={sound} onChange={setSound} />
+      {voiceLang ? <ToggleRow label={t('cprVoice')} value={voice} onChange={setVoice} /> : null}
     </Card>
   );
 }

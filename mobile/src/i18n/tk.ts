@@ -274,6 +274,62 @@ export const tk = {
   famDefaultName: 'Ýakynyňyz',
   famSmsComing: 'Altyn Minut: {name} — tiz kömek çagyryldy, brigada ýolda.',
   famSmsHospital: 'Altyn Minut: {name} — tiz kömek bilen «{hospital}» hassahanasyna äkidilýär.',
+  // first-aid guide
+  reason_stroke_suspected: 'insult çaklanýar',
+  guideTitle: 'Ilkinji kömek',
+  guideLink: '📖 Ilkinji kömek gollanmasy',
+  guideOffline: 'Internetsiz hem işleýär. Hakyky ýagdaýda ilki tiz kömek çagyryň.',
+  guideCallIf: 'Derrew tiz kömek çagyryň, eger:',
+  guideNote: 'Bellik',
+  guideCallNow: '🚨 Tiz kömek çagyr',
+  guidePhone: '📞 {n} belgä jaň et',
+  guideOpenCpr: '♥ YÝR metronomy',
+  guideOpenFast: '🧠 FAST barlagyna başla',
+
+  // FAST stroke check
+  fastTitle: 'Insult barlagy (FAST)',
+  fastFace: 'Ýylgyrmagyny haýyş ediň. Ýüzüň bir tarapy sallanýarmy?',
+  fastArm: 'Iki golunu galdyrmagyny haýyş ediň. Bir gol aşak düşýärmi?',
+  fastSpeech: '«Bu gün howa gowy» diýip gaýtalasyn. Sözleýiş bulaşykmy?',
+  fastTime: 'Alamatlar haçan başlady?',
+  onset_lt1h: '1 sagatdan az',
+  onset_1to4h: '1–4 sagat',
+  onset_gt4h: '4 sagatdan köp',
+  onset_unknown: 'Bilemok / şeýle oýandy',
+  fastPositive: 'Insult çaklanýar — her minut möhüm. Derrew çagyryň.',
+  fastNegative: 'FAST alamatlary ýok. Ýagdaý erbetleşse ýa-da ikirjiňlenseňiz — çagyryň.',
+  fastSend: '🚨 Insult hökmünde çagyr',
+  fastSendAnyway: 'Tiz kömek çagyr',
+  fastOnsetNote: 'Ilkinji sagatlarda damar açýan bejergi mümkin — wagt dispetçere awtomatik ugradylýar.',
+  strokeCard: '🧠 Insult: alamatlar {onset} öň başlady. Iýmit, içgi, derman bermäň.',
+
+  // onboarding
+  obSkip: 'Geç',
+  ob1Title: 'Altyn Minut-a hoş geldiňiz',
+  ob1Body: 'Tiz kömek ýolda wagty iň möhüm minutlarda kömek ýanyňyzda bolar.',
+  ob2Title: 'Nähili işleýär',
+  ob2a: '🚨 SOS — 3–4 basyşda tiz kömek, ýerleşişiňiz awtomatik',
+  ob2b: '♥ Ýakyndaky okadylan meýletinçiler YÝR başlaýar we AED getirýär',
+  ob2c: '📵 Internet ýok bolsa — SMS arkaly',
+  ob2d: '📖 Ilkinji kömek gollanmasy internetsiz',
+  ob3Title: 'Ýerleşiş rugsady',
+  ob3Body: 'Brigada we meýletinçiler sizi tapar ýaly. Ýerleşişiňiz diňe çagyryş wagtynda ugradylýar we çagyryş gutaranda togtaýar.',
+  ob3Allow: 'Rugsat ber',
+  ob3Granted: 'Rugsat berildi ✓',
+  obStart: 'Başla',
+
+  // voice CPR coaching
+  cprVoice: 'Sesli görkezme',
+  cprVoiceStart: 'Döşüň ortasyna güýçli we çalt basyň.',
+  cprVoiceKeep: 'Dowam ediň. Güýçli basyň. Döşi doly galdyryň.',
+  cprVoiceSwap: 'Ýadasaňyz, başga adam bilen çalşyň.',
+  // volunteer badges
+  badgesTitle: 'Nyşanlar',
+  badge_certified: 'Sertifikatly',
+  badge_first_response: 'Ilkinji kömek',
+  badge_golden_minute: 'Altyn minut',
+  badge_trained: '10 min türgenleşik',
+  badge_five_responses: '5 gezek kömek',
 } as const;
 
 export type Dict = { [K in keyof typeof tk]: string };

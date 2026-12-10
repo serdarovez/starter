@@ -30,7 +30,16 @@ export type TriageReason =
   | 'red_flag'
   | 'unknown_answer'
   | 'difficult_breathing'
-  | 'risk_category';
+  | 'risk_category'
+  | 'stroke_suspected';
+
+/** Result of the FAST stroke check (Face, Arm, Speech, Time). */
+export interface StrokeCheck {
+  face: YesNoUnknown; // one side of the face droops
+  arm: YesNoUnknown; // one arm is weak or drifts down
+  speech: YesNoUnknown; // slurred or strange speech
+  onset: 'lt1h' | '1to4h' | 'gt4h' | 'unknown'; // when symptoms started — decides treatment options
+}
 
 export interface MedicalIdSummary {
   // Synthetic demo data only. Stays on the device unless the user consents per call.
@@ -56,6 +65,7 @@ export interface NewCall {
   medicalId?: MedicalIdSummary; // only when the caller consented
   familyConsent: boolean;
   channel: CallChannel;
+  stroke?: StrokeCheck; // set when the call came from the FAST stroke check
 }
 
 export type CallStatus =
@@ -114,7 +124,7 @@ export interface VolunteerProfile {
   kind: VolunteerKind;
   verified: boolean;
   certificateValidUntil: string; // ISO date
-  stats: { responses: number; trainingMinutes: number };
+  stats: { responses: number; trainingMinutes: number; beforeAmbulance?: number };
 }
 
 export interface AedPoint {

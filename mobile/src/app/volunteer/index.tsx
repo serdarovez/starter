@@ -1,3 +1,4 @@
+import { BADGE_ICON, badgesFor } from '../../core/badges';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -98,6 +99,22 @@ export default function VolunteerHome() {
         </P>
       </Card>
 
+      <Card>
+        <H size={16}>{t('badgesTitle')}</H>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {badgesFor(v, today).map((b) => (
+            <View
+              key={b.id}
+              accessibilityLabel={`${t(`badge_${b.id}`)}${b.earned ? '' : ' 🔒'}`}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: b.earned ? c.brandSoft : c.bg, opacity: b.earned ? 1 : 0.45 }}
+            >
+              <Text style={{ fontSize: fs(16) }}>{BADGE_ICON[b.id]}</Text>
+              <Text style={{ fontSize: fs(13), fontWeight: '700', color: c.ink }}>{t(`badge_${b.id}`)}</Text>
+            </View>
+          ))}
+        </View>
+      </Card>
+
       {expired ? (
         <Card tone="warn">
           <P>{t('vCertExpired')}</P>
@@ -115,6 +132,7 @@ export default function VolunteerHome() {
 
       <Btn label={`🫀 ${t('vTraining')}`} variant="outline" onPress={() => router.push('/volunteer/training')} />
       <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
+      <Btn label={t('guideLink')} variant="outline" onPress={() => router.push('/guide')} />
       <Btn
         label={t('vDemoAlert')}
         variant="ghost"

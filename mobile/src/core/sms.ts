@@ -20,7 +20,7 @@ export function buildSosSms(call: NewCall, humanLine: string): string {
   const code = [
     'AM1',
     call.triage.priority,
-    a.category.toUpperCase(),
+    call.stroke ? 'STROKE' : a.category.toUpperCase(),
     `C${c}B${b}R${r}`,
     coords,
     `${hh}:${mm}`,
@@ -35,3 +35,6 @@ export const EMERGENCY_SMS_NUMBER = '03';
 export function newCallId(now = Date.now()): string {
   return `C-${now.toString(36).toUpperCase().slice(-6)}`;
 }
+
+/** Same number for a voice call (tel: link) — confirm with the organisers. */
+export const EMERGENCY_PHONE = EMERGENCY_SMS_NUMBER;

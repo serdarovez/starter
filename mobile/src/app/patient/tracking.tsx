@@ -142,7 +142,12 @@ export default function Tracking() {
         />
       ) : null}
 
-      {!finished ? <FirstAidCards category={call.answers.category} suspectedArrest={arrest} /> : null}
+      {!finished && call.stroke ? (
+        <Card tone="warn">
+          <P>{t('strokeCard', { onset: t(`onset_${call.stroke.onset}`) })}</P>
+        </Card>
+      ) : null}
+      {!finished && !call.stroke ? <FirstAidCards category={call.answers.category} suspectedArrest={arrest} /> : null}
 
       {/* quick messages — primary channel in "can't speak" mode */}
       {!finished ? (

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
@@ -21,6 +22,7 @@ export interface Settings {
   simulateOffline: boolean;
   alwaysDemoLocation: boolean;
   yandexMapsKey: string; // '' = use EXPO_PUBLIC_YANDEX_MAPS_KEY, else built-in map
+  onboarded: boolean; // first-run walkthrough seen
 }
 
 export interface FinishedMission {
@@ -64,6 +66,7 @@ const defaults = {
     simulateOffline: false,
     alwaysDemoLocation: false,
     yandexMapsKey: '',
+    onboarded: false,
   },
   cannotSpeak: false,
   consentMedical: false,
@@ -113,3 +116,13 @@ export const useApp = create<State>()(
     },
   ),
 );
+
+/** True once the saved state has been loaded from the device (avoids flashing first-run screens). */
+export function useHydrated(): boolean {
+  const [hydrated, setHydrated] = useState(() => useApp.persist.hasHydrated());
+  useEffect(() => {
+    if (useApp.persist.hasHydrated()) setHydrated(true);
+    return useApp.persist.onFinishHydration(() => setHydrated(true));
+  }, []);
+  return hydrated;
+}

@@ -65,7 +65,15 @@ export function ServiceBridge() {
                 reason: msg.reason,
               },
               volunteer: s.volunteer
-                ? { ...s.volunteer, stats: { ...s.volunteer.stats, responses: s.volunteer.stats.responses + 1 } }
+                ? {
+                    ...s.volunteer,
+                    stats: {
+                      ...s.volunteer.stats,
+                      responses: s.volunteer.stats.responses + 1,
+                      // on scene when the ambulance arrived = help started in the "golden minutes"
+                      beforeAmbulance: (s.volunteer.stats.beforeAmbulance ?? 0) + (m.phase === 'on_scene' && msg.reason === 'brigade_arrived' ? 1 : 0),
+                    },
+                  }
                 : s.volunteer,
             });
             router.replace('/volunteer/debrief');

@@ -236,6 +236,7 @@ export class SimEngine {
         if (tm.action === 'transport') {
           c.hospitalName = HOSPITAL_BY_PROFILE[c.call.triage.profile];
           if (c.call.answers.category === 'obstetric') c.hospitalName = 'Perinatal merkezi';
+          if (c.call.stroke) c.hospitalName = 'Newrologiýa merkezi (KT bar)';
           this.setStatus(c, 'transporting');
           c.timers.push({ at: t + TRANSPORT_TO_CLOSE_MS, action: 'close' });
         }

@@ -92,6 +92,7 @@ export default function PatientHome() {
         <Btn label={t('scanQr')} variant="ghost" onPress={() => router.push('/patient/scan')} />
       </Card>
 
+      <Btn label={t('guideLink')} variant="outline" onPress={() => router.push('/guide')} />
       <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
     </Screen>
   );

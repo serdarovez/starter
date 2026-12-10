@@ -1,14 +1,12 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { useService } from '../../components/ServiceBridge';
-import { useConnection } from '../../components/useConnection';
+import { useSendCall } from '../../components/useSendCall';
 import { Btn, Card, Choice, Grid, H, P, PriorityBadge, Screen } from '../../components/ui';
 import { DEMO_LOCATION } from '../../core/geo';
 import { getLocation, type LocationResult } from '../../core/location';
-import { newCallId } from '../../core/sms';
 import { canSkipRedFlag, hasRedFlagQuestion, triage } from '../../core/triage';
-import type { Breathing, Category, NewCall, TriageAnswers, YesNoUnknown } from '../../core/types';
+import type { Breathing, Category, TriageAnswers, YesNoUnknown } from '../../core/types';
 import { useT, type TKey } from '../../i18n';
 import { useApp } from '../../store/app';
 
@@ -33,8 +31,7 @@ const RED_FLAG_Q: Record<Exclude<Category, 'other'>, TKey> = {
 
 export default function Triage() {
   const { t } = useT();
-  const service = useService();
-  const { offline } = useConnection();
+  const sendCall = useSendCall();
   const [step, setStep] = useState<Step>('category');
   const [answers, setAnswers] = useState<Partial<TriageAnswers>>({});
   const [loc, setLoc] = useState<LocationResult | null>(null);
@@ -76,29 +73,9 @@ export default function Triage() {
   useEffect(() => {
     if (step !== 'sending' || !loc || sent.current) return;
     sent.current = true;
-    const s = useApp.getState();
     const a = answers as TriageAnswers;
-    const call: NewCall = {
-      id: newCallId(),
-      createdAt: Date.now(),
-      location: loc.position,
-      locationAccuracyM: loc.accuracyM,
-      answers: a,
-      triage: triage(a),
-      cannotSpeak: s.cannotSpeak,
-      medicalId: s.scannedMedicalId ?? (s.consentMedical ? s.medicalId : undefined),
-      familyConsent: s.consentFamily,
-      channel: s.scannedMedicalId ? 'qr' : 'app',
-    };
-    if (offline) {
-      s.set({ outbox: [...s.outbox, call], activeCall: undefined, callView: undefined });
-      router.replace({ pathname: '/patient/offline', params: { id: call.id } });
-    } else {
-      s.set({ activeCall: call, callView: undefined, scannedMedicalId: undefined });
-      service.send({ type: 'call.create', call });
-      router.replace('/patient/tracking');
-    }
-  }, [step, loc, answers, offline, service]);
+    sendCall({ answers: a, triage: triage(a), loc });
+  }, [step, loc, answers, sendCall]);
 
   const yn = (onPick: (v: YesNoUnknown) => void) => (
     <Grid>
