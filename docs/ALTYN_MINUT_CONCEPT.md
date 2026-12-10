@@ -207,53 +207,54 @@ The demo takes about 3 minutes on stage and doubles as our acceptance test: it m
 
 We record a backup video of the full demo on 14 December. If the technology fails, rule 8.3 lets the jury score from demo materials.
 
-# Frontend stack
+# Our part: the user app (Expo / React Native)
 
-| Layer | Choice | Status | Why |
-|------------------|---------------------------|------------------|------------------------------------|
-| Framework | React 19 + TypeScript | In starter | Team knows it; strict types catch bugs before the demo |
-| Build tool | Vite 6 | In starter | Fast dev server; easy HTTPS on the local network |
-| Styling | Tailwind CSS 4 | In starter (config cleanup needed) | Fast large buttons and high-contrast screens; no UI kit |
-| Routing | React Router | Add | One URL per role: `/sos`, `/dispatcher`, `/volunteer`, `/brigade/:id/medic` |
-| State | Zustand | Add | Small, simple shared event store |
-| Maps | Leaflet + React-Leaflet + OpenStreetMap | Add | Free, no API key |
-| Icons | lucide-react | Add | Picture-based triage buttons |
-| QR codes | qrcode.react | Add | Medical ID stickers, role QR codes on the projector |
-| PWA / offline | vite-plugin-pwa | Add | Installable; SOS and CPR screens open offline |
-| HTTPS in dev | @vitejs/plugin-basic-ssl | Add | Phones block GPS and vibration on plain HTTP |
-| Tests | Vitest | Add | Tests for triage, brigade, hospital and NEWS2 rules |
-| Real-time sync | BroadcastChannel + optional `ws` relay | Add | Tabs sync without a server; a ~40-line relay connects phones |
-| Translations | Two TypeScript dictionaries (`tk.ts`, `ru.ts`) | Write | Too small to need a library |
-| Charts | Plain SVG / CSS bars | Write | A few bars only |
+Our team builds the **user side**: one mobile app for **patients** and **volunteer first responders**. The dispatcher, crew and hospital screens in this document are shown in the demo by a built-in simulation and by the backend contract (`mobile/src/services/protocol.ts`). The code is in `mobile/` in our repo, and `mobile/README.md` explains how to run it.
 
-Browser features used directly: Geolocation, Vibration API, Web Audio (CPR beep), `sms:` links, `navigator.onLine`.
+| Layer | Choice | Why |
+|------------------|---------------------------|------------------------------------|
+| Framework | Expo SDK 58, React Native 0.88, React 19, TypeScript strict | Runs in Expo Go: scan a QR code, no app store |
+| Navigation | Expo Router (`src/app/`) | One file per screen |
+| State | Zustand + AsyncStorage | Settings, Medical ID and saved calls survive restarts |
+| Maps | **Yandex Maps** (JavaScript API 2.1 in a WebView) | Most detailed map of Turkmenistan; built-in map if there's no key or no internet |
+| Location | expo-location | GPS with consent, then last known position, then a demo point |
+| Alerts | expo-haptics + full-screen screen | Volunteer phone vibrates and rings |
+| CPR metronome | expo-audio + haptics | 110 beats per minute, sound and vibration |
+| QR Medical ID | react-native-qrcode-svg + expo-camera | Show and scan the patient card |
+| Offline | expo-network + expo-sms | Detects no internet; prepares a coded SOS SMS |
+| Real-time | In-app simulation or a WebSocket mock server | One phone, or several phones on stage |
+| Languages | `tk.ts` (default) + `ru.ts` | Turkmen is the official language (rule 1.5) |
+| Tests | node:test via tsx | Triage and simulation rules |
 
-Not used, on purpose: Next.js (no server needed), Redux (too heavy for 5 days), Material UI / Ant Design (generic look, slows down accessible custom screens), Google Maps (API key and billing).
-
-Install commands:
+Run it:
 
 ```
-npm install react-router-dom zustand leaflet react-leaflet lucide-react qrcode.react clsx
-npm install -D @types/leaflet vite-plugin-pwa @vitejs/plugin-basic-ssl vitest
+cd mobile
+npm install
+npx expo start
 ```
 
-First cleanup: delete `tailwind.config.ts` and `postcss.config.ts`, move colours into `src/index.css` under `@theme`.
+Multi-device demo: run `npm run mock-server` on a laptop, then in each phone's Settings → Server enter the `ws://…:8787` address it prints.
 
-# 5-day plan and cut list
+Yandex key: get a free "JavaScript API and HTTP Geocoder" key at developer.tech.yandex.ru, then put it in `mobile/.env` (`EXPO_PUBLIC_YANDEX_MAPS_KEY=…`) or in the app's Settings.
 
-We build the frontend only; there is no real backend. Every action is an event, and all screens apply the same events, so the demo runs fully in the browser. For the offline demo we use a "simulate offline" switch, because turning Wi-Fi off on stage would also cut the relay.
+## What already works (10 December)
+
+- Patient: SOS → picture triage → automatic send → live tracking (ambulance, volunteers, AED, hospital) → CPR metronome, first-aid cards, "got worse" button, can't-speak mode, high contrast, Medical ID + QR, QR scanner, offline SMS + automatic resend.
+- Volunteer: registration with certificate expiry, full-screen alert, CPR / AED-runner roles, mission map, arrival, release when the ambulance arrives, debrief with wellbeing check, CPR training mode.
+- Checked: TypeScript passes, 14 rule tests pass, and both flows were clicked through end to end in a browser build.
+- Not checked yet: real phones, Yandex map with a real key, Turkmen proofreading.
+
+# Remaining plan
 
 | Day | Date | Work |
 |-------|------------------|----------------------------------------------------------|
-| 1 | 10–11 Dec | Project cleanup, routing, translations, data model, shared state, seed data, role picker + login; tests for the decision rules |
-| 2 | 12 Dec (morning) | Patient call flow + tracking; dispatcher queue, map, recommendation |
-| 3 | 12 Dec (afternoon) – 13 Dec (morning) | Simulation; volunteer alerts, roles, AED routing, CPR metronome; driver and medic screens, call card, NEWS2 |
-| 4 | 13 Dec | Hospital pre-alert and capabilities; offline + SMS; QR Medical ID, family notification; relay; analytics, pre-positioning; audit log; training; debrief |
-| 5 | 14 Dec | PWA, test on real phones, accessibility pass, Turkmen proofreading, rehearse the demo 5 times, backup video. **Feature freeze at 12:00.** |
+| 1 | 10–11 Dec | Open the app on every teammate's phone; get the Yandex key; medical adviser reviews triage and first-aid text |
+| 2 | 12 Dec | Turkmen proofreading; design polish (icons, colours, logo, app icon); fix what real phones show |
+| 3 | 13 Dec | Multi-device rehearsal with the mock server on our own router; backend teammate connects to `protocol.ts` if ready |
+| 4 | 14 Dec | Rehearse the demo 5 times; record the backup video. **Feature freeze at 12:00.** |
 
-**If we fall behind, cut in this order:** debrief → training mode → pre-positioning → family notification → QR Medical ID.
-
-**Never cut:** call → volunteers + AED → dispatcher → medic + NEWS2 → hospital pre-alert.
+**If we fall behind, cut in this order:** training mode → debrief → QR scanner. **Never cut:** SOS → volunteers + AED → tracking → CPR → offline SMS.
 
 # Roadmap and team to-dos
 

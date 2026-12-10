@@ -1,3 +1,5 @@
+> **Note (10 Dec):** our team now builds only the user app in Expo — see `mobile/README.md` and the "Our part" section of `ALTYN_MINUT_CONCEPT.md`. This web prompt is kept for reference (dispatcher, crew and hospital screens).
+
 # Build prompt — "Altyn Minut · Tiz Kömek Digital" v3 (frontend prototype)
 
 > Paste this whole file into your AI coding assistant (or give it to a teammate) as the starting brief.
