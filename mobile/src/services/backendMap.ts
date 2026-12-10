@@ -268,7 +268,7 @@ export type VolunteerUpdate =
 /** Time a volunteer has to answer an invitation before the app stops ringing (the backend keeps it open). */
 export const ALERT_RING_MS = 120_000;
 
-function toAed(a: NonNullable<NonNullable<BackendCase['volunteer']>['aed']>): AedPoint {
+export function toAed(a: NonNullable<NonNullable<BackendCase['volunteer']>['aed']>): AedPoint {
   const always = !a.hours || (a.hours.open === '00:00' && a.hours.close === '24:00');
   return always
     ? { id: a.id, name: a.label, position: a.location, access: '24h' }

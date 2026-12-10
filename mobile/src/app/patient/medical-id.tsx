@@ -31,6 +31,7 @@ const DEMO: MedicalIdSummary = {
 };
 
 export default function MedicalId() {
+  const devTools = useApp((s) => s.settings.devTools);
   const { t } = useT();
   const { c, fs } = useTheme();
   const saved = useApp((s) => s.medicalId);
@@ -57,7 +58,7 @@ export default function MedicalId() {
             />
           </View>
         ))}
-        <Btn label={t('mDemoFill')} variant="ghost" onPress={() => setForm(DEMO)} />
+        {devTools ? <Btn label={`🛠 ${t('mDemoFill')}`} variant="ghost" onPress={() => setForm(DEMO)} /> : null}
         <Btn
           label={t('save')}
           disabled={!hasData}

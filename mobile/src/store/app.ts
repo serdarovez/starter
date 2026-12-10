@@ -17,10 +17,13 @@ export type Lang = 'tk' | 'ru';
 export interface Settings {
   lang: Lang;
   highContrast: boolean; // also enables large text
-  serverUrl: string; // '' = local simulation on the phone, http://… = team backend, ws://… = mock server
-  patientActor: string; // backend demo actor used by this phone as caller
-  volunteerActor: string; // backend demo actor used by this phone as volunteer
-  demoPin: string;
+  serverUrl: string; // '' = build default (EXPO_PUBLIC_API_URL), 'local' = simulation, http://… = backend, ws://… = mock server
+  patientActor: string; // caller account on this device ('' = build default)
+  patientPin: string;
+  volunteerActor: string; // volunteer account ('' = not signed in)
+  volunteerPin: string;
+  demoPin: string; // legacy shared PIN, used when an account PIN is empty
+  devTools: boolean; // developer / stage-demo options visible
   demoSpeed: number;
   simulateOffline: boolean;
   alwaysDemoLocation: boolean;
@@ -65,9 +68,12 @@ const defaults = {
     lang: 'tk' as Lang,
     highContrast: false,
     serverUrl: '',
-    patientActor: 'patient-1',
-    volunteerActor: 'volunteer-1',
-    demoPin: '2026',
+    patientActor: '',
+    patientPin: '',
+    volunteerActor: '',
+    volunteerPin: '',
+    demoPin: '',
+    devTools: false,
     demoSpeed: 6,
     simulateOffline: false,
     alwaysDemoLocation: false,

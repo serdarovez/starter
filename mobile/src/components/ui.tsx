@@ -43,12 +43,16 @@ export function Screen({
               style={styles.backBtn}
               hitSlop={12}
             >
-              <Text style={{ fontSize: fs(17), color: c.brand, fontWeight: '600' }}>‹ {t('back')}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <Text style={{ fontSize: fs(22), color: c.brand, fontWeight: '700', marginTop: -2 }}>‹</Text>
+                </View>
+              </View>
             </Pressable>
           ) : (
             <View style={styles.backBtn} />
           )}
-          <Text style={{ flex: 1, textAlign: 'center', fontSize: fs(17), fontWeight: '700', color: c.ink }} numberOfLines={1}>
+          <Text style={{ flex: 1, textAlign: 'center', fontSize: fs(17), fontWeight: '800', color: c.ink }} numberOfLines={1} accessibilityRole="header">
             {title}
           </Text>
           <View style={[styles.backBtn, { alignItems: 'flex-end' }]}>{right}</View>
@@ -60,22 +64,41 @@ export function Screen({
   );
 }
 
+/** Says something only when it matters: offline, (re)connecting, or running the on-phone simulation. */
 function ConnectionStrip() {
   const { t } = useT();
   const { c, fs } = useTheme();
   const { offline, status } = useConnection();
   if (offline) {
     return (
-      <View style={{ backgroundColor: c.warnSoft, paddingVertical: 6, paddingHorizontal: 16 }}>
-        <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '600', textAlign: 'center' }}>{t('offlineBanner')}</Text>
+      <View accessibilityRole="alert" style={{ backgroundColor: c.warnSoft, paddingVertical: 8, paddingHorizontal: 16 }}>
+        <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '700', textAlign: 'center' }}>📵 {t('offlineBanner')}</Text>
       </View>
     );
   }
-  const label =
-    status === 'local' ? t('connLocal') : status === 'connected' ? t('connConnected') : status === 'connecting' ? t('connConnecting') : t('connDisconnected');
+  if (status === 'connected') return null;
+  const label = status === 'local' ? t('connLocal') : t('connConnecting');
   return (
-    <View style={{ paddingVertical: 2 }}>
-      <Text style={{ color: c.muted, fontSize: fs(11), textAlign: 'center' }}>● {label}</Text>
+    <View style={{ alignItems: 'center', paddingTop: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, borderWidth: 1, borderColor: c.line }}>
+        <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: status === 'local' ? c.muted : c.warn }} />
+        <Text style={{ color: c.muted, fontSize: fs(12), fontWeight: '600' }}>{label}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Step progress for short flows (triage). */
+export function Progress({ step, total, label }: { step: number; total: number; label?: string }) {
+  const { c, fs } = useTheme();
+  return (
+    <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: total, now: step }} style={{ gap: 6 }}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {Array.from({ length: total }, (_, i) => (
+          <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i < step ? c.brand : c.line }} />
+        ))}
+      </View>
+      {label ? <Text style={{ fontSize: fs(12), color: c.muted, fontWeight: '600' }}>{label}</Text> : null}
     </View>
   );
 }
@@ -117,7 +140,7 @@ export function Btn({
       style={({ pressed }) => [
         styles.btn,
         {
-          backgroundColor: bg,
+          backgroundColor: variant === 'outline' ? c.card : bg,
           minHeight: big ? 72 : 56,
           borderWidth: variant === 'outline' ? Math.max(borderWidth, 1.5) : 0,
           borderColor: c.brand,
@@ -133,9 +156,13 @@ export function Btn({
 }
 
 export function Card({ children, style, tone }: { children: ReactNode; style?: ViewStyle; tone?: 'danger' | 'warn' | 'ok' | 'brand' }) {
-  const { c, borderWidth } = useTheme();
+  const { c, hc } = useTheme();
   const bg = tone === 'danger' ? c.dangerSoft : tone === 'warn' ? c.warnSoft : tone === 'ok' ? c.okSoft : tone === 'brand' ? c.brandSoft : c.card;
-  return <View style={[styles.card, { backgroundColor: bg, borderColor: c.line, borderWidth }, style]}>{children}</View>;
+  return (
+    <View style={[styles.card, { backgroundColor: bg }, hc ? { borderColor: c.line, borderWidth: 2 } : tone ? null : styles.shadow, style]}>
+      {children}
+    </View>
+  );
 }
 
 export function H({ children, size = 20 }: { children: ReactNode; size?: number }) {
@@ -198,6 +225,7 @@ export function Choice({ label, icon, onPress, selected, tone }: { label: string
           backgroundColor: selected ? c.brandSoft : tone === 'danger' ? c.dangerSoft : c.card,
           borderColor: selected ? c.brand : c.line,
           borderWidth: selected ? 2 : borderWidth,
+          ...(selected ? {} : styles.shadowSoft),
           opacity: pressed ? 0.8 : 1,
         },
       ]}
@@ -216,8 +244,10 @@ const styles = StyleSheet.create({
   scroll: { padding: 16, gap: 12, paddingBottom: 40 },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
   backBtn: { width: 90, minHeight: 36, justifyContent: 'center' },
-  btn: { borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: 16, padding: 16, gap: 8 },
   choice: { width: '47%', flexGrow: 1, minHeight: 120, borderRadius: 16, padding: 12, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  shadow: { shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  shadowSoft: { shadowColor: '#0F172A', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
 });

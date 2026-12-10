@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Linking, View } from 'react-native';
 import { useSendCall } from '../../components/useSendCall';
-import { Btn, Card, Choice, Grid, H, P, PriorityBadge, Screen } from '../../components/ui';
+import { Btn, Card, Choice, Grid, H, P, PriorityBadge, Progress, Screen } from '../../components/ui';
+import { EMERGENCY_PHONE } from '../../core/sms';
 import { demoPosition, getLocation, type LocationResult } from '../../core/location';
 import { canSkipRedFlag, hasRedFlagQuestion, triage } from '../../core/triage';
 import type { Breathing, Category, TriageAnswers, YesNoUnknown } from '../../core/types';
@@ -37,18 +38,22 @@ export default function Triage() {
   const [locFailed, setLocFailed] = useState(false);
   const sent = useRef(false);
 
-  // start locating immediately, in parallel with the questions
+  const devTools = useApp((s) => s.settings.devTools);
+  const [locTry, setLocTry] = useState(0);
+
+  // start locating immediately, in parallel with the questions; never send a made-up position
   useEffect(() => {
     let alive = true;
+    setLocFailed(false);
     getLocation(useApp.getState().settings.alwaysDemoLocation).then((r) => {
       if (!alive) return;
-      setLoc(r);
-      if (r.source === 'demo' && !useApp.getState().settings.alwaysDemoLocation) setLocFailed(true);
+      if (r.source === 'unavailable') setLocFailed(true);
+      else setLoc(r);
     });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [locTry]);
 
   const skipsRedFlag =
     (answers.category !== undefined && !hasRedFlagQuestion(answers.category)) ||
@@ -85,7 +90,8 @@ export default function Triage() {
   );
 
   return (
-    <Screen title={t('step', { n: stepIndex, total })}>
+    <Screen title={t('triageTitle')}>
+      {step !== 'sending' ? <Progress step={stepIndex} total={total} label={t('step', { n: stepIndex, total })} /> : null}
       {step === 'category' && (
         <>
           <H>{t('qCategory')}</H>
@@ -132,19 +138,19 @@ export default function Triage() {
       {step === 'sending' && (
         <Card>
           {answers.category ? <PriorityBadge {...triage(answers as TriageAnswers)} /> : null}
-          <View style={{ alignItems: 'center', paddingVertical: 16, gap: 8 }}>
-            <ActivityIndicator size="large" />
-            <P center>{loc ? t('sending') : t('locating')}</P>
-          </View>
-          {!loc || locFailed ? (
+          {loc || !locFailed ? (
+            <View style={{ alignItems: 'center', paddingVertical: 16, gap: 8 }}>
+              <ActivityIndicator size="large" />
+              <P center>{loc ? t('sending') : t('locating')}</P>
+            </View>
+          ) : null}
+          {!loc && locFailed ? (
             <>
-              {locFailed ? <P muted>{t('locationFailed')}</P> : null}
-              {!loc ? (
-                <Btn
-                  label={t('useDemoLocation')}
-                  variant="outline"
-                  onPress={() => setLoc({ position: demoPosition(), source: 'demo' })}
-                />
+              <P>{t('locationFailed')}</P>
+              <Btn label={t('locRetry')} variant="outline" onPress={() => setLocTry((n) => n + 1)} />
+              <Btn label={`📞 ${t('call03', { n: EMERGENCY_PHONE })}`} variant="danger" onPress={() => void Linking.openURL(`tel:${EMERGENCY_PHONE}`)} />
+              {devTools ? (
+                <Btn label={`🛠 ${t('useDemoLocation')}`} variant="ghost" onPress={() => setLoc({ position: demoPosition(), source: 'demo' })} />
               ) : null}
             </>
           ) : null}

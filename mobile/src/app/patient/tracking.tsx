@@ -82,7 +82,17 @@ export default function Tracking() {
   };
 
   return (
-    <Screen title={t('trackingTitle')} showBack={false} right={<Pressable onPress={() => router.replace('/')} hitSlop={12}><Text style={{ color: c.brand, fontSize: fs(15) }}>⌂</Text></Pressable>}>
+    <Screen title={t('trackingTitle')} showBack={false} right={
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('home')}
+          onPress={() => router.replace('/')}
+          hitSlop={10}
+          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Text style={{ color: c.brand, fontSize: fs(18), fontWeight: '800' }}>⌂</Text>
+        </Pressable>
+      }>
       <PriorityBadge priority={priority} reasons={call.triage.reasons} />
 
       {error && !finished ? (

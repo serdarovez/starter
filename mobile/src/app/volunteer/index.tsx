@@ -2,7 +2,10 @@ import { BADGE_ICON, badgesFor } from '../../core/badges';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
+import { AccountForm } from '../../components/AccountForm';
 import { useService } from '../../components/ServiceBridge';
+import { effectiveServerUrl } from '../../config';
+import { serviceMode } from '../../services';
 import { Btn, Card, Choice, Grid, H, P, Screen, ToggleRow } from '../../components/ui';
 import type { VolunteerKind, VolunteerProfile } from '../../core/types';
 import { useT } from '../../i18n';
@@ -24,6 +27,21 @@ export default function VolunteerHome() {
   const [kind, setKind] = useState<VolunteerKind>('student');
   const [cert, setCert] = useState('2027-06-30');
   const [verified, setVerified] = useState(true);
+  const online = serviceMode(effectiveServerUrl(s.settings)) === 'api';
+  const signedIn = !!s.settings.volunteerActor;
+
+  const register = (accountId?: string) => {
+    const n = Math.floor(10 + Math.random() * 89);
+    const profile: VolunteerProfile = {
+      id: accountId ?? `V-${Date.now().toString(36).toUpperCase()}`,
+      displayName: `Meýletinçi #${n}`,
+      kind,
+      verified: online ? true : verified, // with a server, the account itself is the verified record
+      certificateValidUntil: cert,
+      stats: { responses: 0, trainingMinutes: 0 },
+    };
+    s.set({ volunteer: profile, available: true });
+  };
 
   if (!s.volunteer) {
     const validDate = /^\d{4}-\d{2}-\d{2}$/.test(cert);
@@ -43,27 +61,28 @@ export default function VolunteerHome() {
             autoCapitalize="none"
             style={{ borderWidth: 1, borderColor: validDate ? c.line : c.danger, borderRadius: 12, padding: 12, fontSize: fs(16), color: c.ink, minHeight: 48 }}
           />
-          <ToggleRow label={t('vVerifyDemo')} value={verified} onChange={setVerified} />
+          {!online && s.settings.devTools ? <ToggleRow label={t('vVerifyDemo')} value={verified} onChange={setVerified} /> : null}
         </Card>
-        <P muted size={13}>
-          🔒 {t('vPrivacy')}
-        </P>
-        <Btn
-          label={t('vRegister')}
-          disabled={!validDate}
-          onPress={() => {
-            const n = Math.floor(10 + Math.random() * 89);
-            const profile: VolunteerProfile = {
-              id: `V-${Date.now().toString(36).toUpperCase()}`,
-              displayName: `Meýletinçi #${n}`,
-              kind,
-              verified,
-              certificateValidUntil: cert,
-              stats: { responses: 0, trainingMinutes: 0 },
-            };
-            s.set({ volunteer: profile, available: true });
-          }}
-        />
+        {online ? (
+          <Card>
+            <H size={16}>{t('accVolunteer')}</H>
+            <P muted size={13}>
+              {t('accVolunteerHint')}
+            </P>
+            {signedIn ? (
+              <Btn label={t('vRegister')} disabled={!validDate} onPress={() => register(s.settings.volunteerActor)} />
+            ) : (
+              <AccountForm role="volunteer" submitLabel={t('vRegister')} onSignedIn={(id) => validDate && register(id)} />
+            )}
+          </Card>
+        ) : (
+          <>
+            <P muted size={13}>
+              🔒 {t('vPrivacy')}
+            </P>
+            <Btn label={t('vRegister')} disabled={!validDate} onPress={() => register()} />
+          </>
+        )}
       </Screen>
     );
   }
@@ -121,6 +140,13 @@ export default function VolunteerHome() {
         </Card>
       ) : null}
 
+      {online && !signedIn ? (
+        <Card tone="warn">
+          <H size={16}>{t('accVolunteerNeeded')}</H>
+          <AccountForm role="volunteer" />
+        </Card>
+      ) : null}
+
       <Card tone={s.available ? 'ok' : undefined}>
         <ToggleRow
           label={t('vAvailable')}
@@ -133,12 +159,14 @@ export default function VolunteerHome() {
       <Btn label={`🫀 ${t('vTraining')}`} variant="outline" onPress={() => router.push('/volunteer/training')} />
       <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
       <Btn label={t('guideLink')} variant="outline" onPress={() => router.push('/guide')} />
-      <Btn
-        label={t('vDemoAlert')}
-        variant="ghost"
-        disabled={!s.available || !!s.mission}
-        onPress={() => service.send({ type: 'demo.trigger_alert', volunteerId: v.id })}
-      />
+      {s.settings.devTools ? (
+        <Btn
+          label={`🛠 ${t('vDemoAlert')}`}
+          variant="ghost"
+          disabled={!s.available || !!s.mission}
+          onPress={() => service.send({ type: 'demo.trigger_alert', volunteerId: v.id })}
+        />
+      ) : null}
 
       <P muted size={13}>
         🔒 {t('vPrivacy')}
