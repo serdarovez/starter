@@ -75,6 +75,32 @@ const defaults = {
   available: false,
 };
 
+// Storage can be missing or throw (private browsing, sandboxed web pages). The app must still start
+// with defaults, so every failure reads as "nothing saved" and writes are best-effort.
+const safeStorage = {
+  getItem: async (k: string) => {
+    try {
+      return await AsyncStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  setItem: async (k: string, v: string) => {
+    try {
+      await AsyncStorage.setItem(k, v);
+    } catch {
+      // not saved — fine for a demo session
+    }
+  },
+  removeItem: async (k: string) => {
+    try {
+      await AsyncStorage.removeItem(k);
+    } catch {
+      // ignore
+    }
+  },
+};
+
 export const useApp = create<State>()(
   persist(
     (set) => ({
@@ -96,7 +122,7 @@ export const useApp = create<State>()(
     }),
     {
       name: 'altyn-minut',
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => safeStorage),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>;
         return { ...current, ...p, settings: { ...current.settings, ...(p.settings ?? {}) } };
