@@ -33,7 +33,7 @@ export function Screen({
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg ?? c.bg }} edges={['top', 'bottom']}>
-      {(title || showBack) && (
+      {(title || showBack || right) && (
         <View style={[styles.header, { borderBottomColor: c.line }]}>
           {showBack ? (
             <Pressable
