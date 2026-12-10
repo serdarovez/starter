@@ -1,10 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Vibration } from 'react-native';
-import { DEMO_LOCATION } from '../core/geo';
-import { getLocation } from '../core/location';
+import { demoPosition, getLocation } from '../core/location';
 import type { ClientMsg, ServerMsg } from '../services/protocol';
-import { getService } from '../services';
+import { getService, type ServiceConfig } from '../services';
 import { useApp } from '../store/app';
 import { useConnection, useRuntime } from './useConnection';
 
@@ -16,10 +15,9 @@ import { useConnection, useRuntime } from './useConnection';
  *  - keeps the volunteer's position and availability registered
  */
 export function ServiceBridge() {
-  const serverUrl = useApp((s) => s.settings.serverUrl);
-  const speed = useApp((s) => s.settings.demoSpeed);
-  const service = getService(serverUrl, speed);
+  const service = getService(useServiceConfig());
   const setConn = useRuntime((s) => s.setConn);
+  const setError = useRuntime((s) => s.setError);
   const { offline } = useConnection();
 
   // connection status
@@ -27,6 +25,12 @@ export function ServiceBridge() {
     setConn(service.status());
     return service.onStatus(setConn);
   }, [service, setConn]);
+
+  // errors from the backend (e.g. a refused call) are shown on the tracking screen
+  useEffect(() => {
+    setError(undefined);
+    return service.onError?.(setError);
+  }, [service, setError]);
 
   // inbound messages
   useEffect(() => {
@@ -99,7 +103,7 @@ export function ServiceBridge() {
           const loc = await getLocation(useApp.getState().settings.alwaysDemoLocation);
           lastPos.current = loc.position;
         }
-        hello.push({ type: 'volunteer.register', profile: volunteer, position: lastPos.current ?? DEMO_LOCATION, available });
+        hello.push({ type: 'volunteer.register', profile: volunteer, position: lastPos.current ?? demoPosition(), available });
       }
       if (cancelled) return;
       service.setHello(hello);
@@ -127,7 +131,17 @@ export function ServiceBridge() {
 
 /** Convenience for screens. */
 export function useService() {
-  const serverUrl = useApp((s) => s.settings.serverUrl);
-  const speed = useApp((s) => s.settings.demoSpeed);
-  return getService(serverUrl, speed);
+  return getService(useServiceConfig());
+}
+
+function useServiceConfig(): ServiceConfig {
+  const s = useApp((st) => st.settings);
+  return {
+    serverUrl: s.serverUrl,
+    demoSpeed: s.demoSpeed,
+    patientActor: s.patientActor,
+    volunteerActor: s.volunteerActor,
+    demoPin: s.demoPin,
+    lang: s.lang,
+  };
 }

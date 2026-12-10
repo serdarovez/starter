@@ -243,8 +243,8 @@ export const tk = {
 
   // settings
   sLanguage: 'Dil',
-  sServer: 'Serwer (boş = telefonda demo)',
-  sServerHint: 'Mysal: ws://192.168.0.10:8787',
+  sServer: 'Serwer salgysy (boş = telefonda demo)',
+  sServerHint: 'Mysal: http://192.168.0.10:3001',
   sSpeed: 'Demo tizligi: ×{n}',
   sSimOffline: 'Internetsiz tertibi synagdan geçir',
   sDemoLocation: 'Hemişe demo ýerleşişini ulan',
@@ -330,6 +330,21 @@ export const tk = {
   badge_golden_minute: 'Altyn minut',
   badge_trained: '10 min türgenleşik',
   badge_five_responses: '5 gezek kömek',
+  qm_alone: 'Men ýeke',
+  qm_child_present: 'Ýanymda çaga bar',
+  volunteerAccepted: 'Meýletinçi kömege gelýär',
+  simulatedTag: 'Simulýasiýa: hereketler demo üçin',
+  callError: 'Serwer bilen baglanyşyk şowsuz boldy. Gyssagly ýagdaýda 03 belgä jaň ediň.',
+  callCancelLocal: 'Telefonda yzarlamak bes edildi. Çagyryşy diňe dispetçer ýatyryp bilýär — gerek bolsa 03 belgä jaň ediň.',
+  sBackend: 'Serwer birikmesi',
+  sBackendHint: 'Boş = telefonda simulýasiýa. http://KOMPÝUTERIŇ-IP:3001 = toparyň backendi. ws://…:8787 = mock-serwer.',
+  sPatientActor: 'Jaň edýäniň demo hasaby',
+  sVolunteerActor: 'Meýletinçiniň demo hasaby',
+  sPin: 'Demo PIN',
+  sTest: 'Birikmäni barla',
+  sTestOk: 'Backend işleýär ✓',
+  sTestFail: 'Backend jogap bermedi: {error}',
+  sBackendNote: 'Demo hasaplar: patient-1, patient-2, volunteer-1…volunteer-4 (PIN 2026). Diňe toslama maglumatlar ulanylýar.',
 } as const;
 
 export type Dict = { [K in keyof typeof tk]: string };

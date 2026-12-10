@@ -19,15 +19,49 @@ Scan the QR code with Expo Go (Android) or the Camera app (iPhone). Phone and la
 
 That's it: the app runs a **built-in simulation** (dispatcher, ambulances, hospital, extra volunteers), so one phone is enough for the full demo.
 
-## Two demo modes
+## Three connection modes
 
-| Mode | When | How |
+| Mode | When | Settings → Server address |
 |---|---|---|
-| **On the phone** (default) | One phone, no server, works without internet | Nothing to set up. Settings → Server stays empty |
-| **Multi-device** | Patient phone + volunteer phone(s) on stage | On the laptop: `npm run mock-server` → it prints `ws://<laptop-ip>:8787`. On every phone: Settings → Server → paste that address |
+| **On the phone** (default) | One phone, no server, works without internet | empty |
+| **Team backend** (real system) | Phones + dispatcher/crew/hospital screens on stage | `http://<laptop-ip>:3001` |
+| **Mock server** | Several phones, no backend running | `ws://<laptop-ip>:8787` (`npm run mock-server`) |
 
-The mock server runs the same simulation engine as the app and routes messages between phones.
-The backend team can replace it with the real system by implementing `src/services/protocol.ts`.
+## Connect to the team backend (`../backend`)
+
+1. **Start the backend on the laptop** (Node 22.13+ and PostgreSQL via Docker; the root README also has a no-Docker option):
+   ```bash
+   cd backend && docker compose up -d --wait && npm ci && npm run build
+   ```
+   Then start it so phones on the Wi-Fi can reach it (by default it only listens on the laptop itself):
+   ```bash
+   HOST=0.0.0.0 npm start
+   ```
+   On Windows PowerShell: `$env:HOST="0.0.0.0"; npm start`. You can also put `HOST=0.0.0.0` in `backend/.env`.
+2. **Find the laptop's Wi-Fi IP:** `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac), e.g. `192.168.0.10`. Allow Node through the firewall when Windows asks.
+3. **On each phone:** Settings (⚙ on the home screen) → *Serwer birikmesi* → `http://192.168.0.10:3001` → **Birikmäni barla** (should say "Backend işleýär ✓").
+4. **Pick a demo account per phone** (same screen). Defaults: caller `patient-1`, volunteer `volunteer-1`, PIN `2026`.
+   For the stage demo use `volunteer-1` (CPR) and `volunteer-2` (AED runner) on two volunteer phones.
+5. Keep **"use demo location"** on: calls are then placed at the backend's stage point, where its demo volunteers are (420–700 m away). With real GPS far from that point, no volunteer is within 800 m and none is invited.
+
+Testing the web version (`npx expo start --web`) against the backend also needs the browser origin allowed:
+`CORS_ORIGIN=http://localhost:8081 npm start` in `backend/`. Phones (Expo Go) send no browser origin, so they need nothing extra.
+
+**What the app does with the backend** (`src/services/api.ts`, mapping in `src/services/backendMap.ts`):
+
+| App action | Backend |
+|---|---|
+| Send a call | `POST /api/cases` with an `Idempotency-Key` (retries never create a second case); the server decides the priority |
+| Call saved offline, network back | `POST /api/cases/sync` (marked `source: sms`) |
+| Live tracking | WebSocket `/api/events` snapshots: status, ambulance and volunteer markers, messages |
+| Quick messages / "got worse" | `POST /messages` (presets), `POST /worsened` |
+| Volunteer alert → accept / decline | `POST /accept` + status `en_route` / `POST /decline` |
+| "Picked up the AED" / "I'm here" | `POST /volunteer-status` (`aed_picked`, `aed_arrived` or `arrived` + `cpr_started`) |
+| Debrief | `POST /debrief` (`ok` / `need_support`) after the dispatcher closes the call |
+| "Test alert" on the volunteer screen | creates a demo cardiac-arrest call at the stage point as the other patient account |
+
+Sessions expire after 12 h or when the backend restarts: the app logs in again by itself and reconnects (1–10 s backoff).
+While the backend is unreachable the app counts as offline, so calls go to the SMS screen and are synced later.
 
 ## Yandex Maps (recommended — most detailed map of Turkmenistan)
 
@@ -104,12 +138,13 @@ mobile/
 
 ```bash
 npm run typecheck   # TypeScript strict
-npm test            # triage + simulation tests (node:test via tsx)
+npm test            # triage, simulation and backend-mapping tests (node:test via tsx)
 ```
 
-## Backend contract (for the backend teammate)
+## In-app protocol (local simulation and mock server)
 
-`src/services/protocol.ts` defines every message. In short:
+`src/services/protocol.ts` defines the messages screens send and receive. The team backend is reached through
+`ApiService`, which translates them to REST + WebSocket (see "Connect to the team backend"). In short:
 
 - Patient → server: `call.create`, `call.watch`, `call.message`, `call.worsened`, `call.cpr_started`, `call.cancel`
 - Volunteer → server: `volunteer.register` (profile, position, available), `volunteer.respond`, `volunteer.aed_picked`, `volunteer.arrived`
@@ -123,3 +158,7 @@ npm test            # triage + simulation tests (node:test via tsx)
 - ETAs are straight-line estimates × 1.35, not live traffic.
 - The ambulance number for SMS (`EMERGENCY_SMS_NUMBER` in `src/core/sms.ts`) is set to `03` — confirm with the organisers.
 - The QR card contains the demo data itself; production would store only an opaque ID.
+- Backend mode: only the dispatcher can cancel a call. "Cancel" on the phone stops tracking and tells the caller to phone 03.
+- Backend mode: the backend does not tell callers which hospital (privacy rule), and does not send volunteers their own
+  position; the volunteer map uses the phone's GPS near the scene, otherwise the distance the backend reports.
+- Logins are demo accounts with a shared PIN and synthetic data only — real deployment needs real authentication, HTTPS and a security review.

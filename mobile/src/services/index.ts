@@ -1,4 +1,6 @@
+import { resetDemoLocation, setDemoLocation } from '../core/location';
 import { SimEngine } from '../sim/engine';
+import { ApiService, normalizeBaseUrl } from './api';
 import type { ClientMsg, Outbound, ServerMsg } from './protocol';
 
 export type ConnectionStatus = 'local' | 'connecting' | 'connected' | 'disconnected';
@@ -6,10 +8,11 @@ export type ConnectionStatus = 'local' | 'connecting' | 'connected' | 'disconnec
 /**
  * The app talks to "the emergency system" only through this interface.
  * - LocalService: runs the simulation engine on the phone (single-device demo, no network needed).
- * - WsService: WebSocket to the backend or to `npm run mock-server` (multi-device demo).
+ * - WsService: WebSocket to `npm run mock-server` (ws:// URL, multi-device demo without the backend).
+ * - ApiService: the team backend (http:// URL): demo login, REST commands, live WebSocket snapshots.
  */
 export interface EmergencyService {
-  readonly kind: 'local' | 'ws';
+  readonly kind: 'local' | 'ws' | 'api';
   send(msg: ClientMsg): void;
   subscribe(listener: (msg: ServerMsg) => void): () => void;
   status(): ConnectionStatus;
@@ -17,6 +20,8 @@ export interface EmergencyService {
   /** Re-sent automatically after a reconnect so the server knows who this socket is. */
   setHello(msgs: ClientMsg[]): void;
   close(): void;
+  /** Errors worth showing to the user (e.g. the backend refused a call). Optional. */
+  onError?(listener: (e: string | undefined) => void): () => void;
 }
 
 class LocalService implements EmergencyService {
@@ -156,15 +161,55 @@ class WsService implements EmergencyService {
   }
 }
 
+export interface ServiceConfig {
+  serverUrl: string;
+  demoSpeed: number;
+  patientActor: string;
+  volunteerActor: string;
+  demoPin: string;
+  lang: 'tk' | 'ru';
+}
+
+export type ServiceMode = 'local' | 'ws' | 'api';
+
+/** Empty URL = simulation on the phone; ws(s):// = mock server; http(s):// = the team backend. */
+export function serviceMode(serverUrl: string): ServiceMode {
+  const url = serverUrl.trim().toLowerCase();
+  if (!url) return 'local';
+  return url.startsWith('ws://') || url.startsWith('wss://') ? 'ws' : 'api';
+}
+
 let instance: EmergencyService | undefined;
 let instanceKey = '';
 
-/** One shared service; recreated when the server URL changes. Empty URL = local simulation. */
-export function getService(serverUrl: string, speed: number): EmergencyService {
-  const key = serverUrl.trim() || `local:${speed}`;
+/** One shared service; recreated when the connection settings change. */
+export function getService(cfg: ServiceConfig): EmergencyService {
+  const mode = serviceMode(cfg.serverUrl);
+  const url = cfg.serverUrl.trim();
+  const key =
+    mode === 'local'
+      ? `local:${cfg.demoSpeed}`
+      : mode === 'ws'
+        ? `ws:${url}`
+        : `api:${normalizeBaseUrl(url)}|${cfg.patientActor}|${cfg.volunteerActor}|${cfg.demoPin}|${cfg.lang}`;
   if (!instance || key !== instanceKey) {
     instance?.close();
-    instance = serverUrl.trim() ? new WsService(serverUrl.trim()) : new LocalService(speed);
+    resetDemoLocation();
+    if (mode === 'local') instance = new LocalService(cfg.demoSpeed);
+    else if (mode === 'ws') instance = new WsService(url);
+    else {
+      const baseUrl = /^https?:\/\//i.test(url) ? url : `http://${url}`;
+      instance = new ApiService(
+        {
+          baseUrl: normalizeBaseUrl(baseUrl),
+          patientActor: cfg.patientActor.trim() || 'patient-1',
+          volunteerActor: cfg.volunteerActor.trim() || 'volunteer-1',
+          pin: cfg.demoPin.trim() || '2026',
+          lang: cfg.lang,
+        },
+        setDemoLocation, // the backend's stage point, so demo calls land next to the demo volunteers
+      );
+    }
     instanceKey = key;
   }
   return instance;

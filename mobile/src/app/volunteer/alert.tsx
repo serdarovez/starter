@@ -58,7 +58,7 @@ export default function VolunteerAlertScreen() {
         <MapPanel points={[{ id: 'p', kind: 'patient', position: alert.location, label: '✚' }]} height={200} />
         <View style={{ gap: 12 }}>
           <Btn label={`✓ ${t('aAccept')}`} variant="success" big onPress={() => respond(true)} />
-          <Btn label={t('aDecline')} variant="ghost" onPress={() => respond(false)} style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
+          <Btn label={t('aDecline')} variant="ghost" color="#FFFFFF" onPress={() => respond(false)} style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
         </View>
       </View>
     </SafeAreaView>

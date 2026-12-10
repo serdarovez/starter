@@ -4,9 +4,16 @@ import type { ConnectionStatus } from '../services';
 import { useApp } from '../store/app';
 
 /** Live (non-persisted) connection status, written by ServiceBridge. */
-export const useRuntime = create<{ conn: ConnectionStatus; setConn: (c: ConnectionStatus) => void }>((set) => ({
+export const useRuntime = create<{
+  conn: ConnectionStatus;
+  setConn: (c: ConnectionStatus) => void;
+  error?: string; // last error reported by the backend connection
+  setError: (e: string | undefined) => void;
+}>((set) => ({
   conn: 'local',
   setConn: (conn) => set({ conn }),
+  error: undefined,
+  setError: (error) => set({ error }),
 }));
 
 /**

@@ -91,8 +91,10 @@ export function Btn({
   style,
   sub,
   accessibilityLabel,
+  color,
 }: {
   label: string;
+  color?: string; // text colour override, e.g. white on a coloured background
   onPress: () => void;
   variant?: BtnVariant;
   disabled?: boolean;
@@ -104,7 +106,7 @@ export function Btn({
   const { c, fs, borderWidth } = useTheme();
   const bg =
     variant === 'primary' ? c.brand : variant === 'danger' ? c.danger : variant === 'success' ? c.ok : 'transparent';
-  const fg = variant === 'outline' || variant === 'ghost' ? c.brand : '#FFFFFF';
+  const fg = color ?? (variant === 'outline' || variant === 'ghost' ? c.brand : '#FFFFFF');
   return (
     <Pressable
       accessibilityRole="button"

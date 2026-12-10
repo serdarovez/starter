@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { useService } from '../../components/ServiceBridge';
 import { Btn, Card, H, P, Screen } from '../../components/ui';
 import { useT } from '../../i18n';
 import { useApp } from '../../store/app';
@@ -12,6 +13,7 @@ export default function Debrief() {
   const { c, fs } = useTheme();
   const last = useApp((s) => s.lastMission);
   const [feeling, setFeeling] = useState<'good' | 'ok' | 'hard' | null>(null);
+  const service = useService();
 
   const minutes = last ? Math.max(1, Math.round((last.endedAt - last.startedAt) / 60000)) : 0;
   const reasonKey = last ? (`mReleased_${last.reason}` as const) : null;
@@ -52,6 +54,10 @@ export default function Debrief() {
       <Btn
         label={t('done')}
         onPress={() => {
+          // wellbeing goes to the backend only as ok / need_support, after the call has closed
+          if (last && feeling && last.reason === 'closed') {
+            service.send({ type: 'volunteer.debrief', callId: last.callId, wellbeing: feeling === 'good' ? 'ok' : 'need_support' });
+          }
           useApp.getState().set({ lastMission: undefined });
           router.replace('/volunteer');
         }}

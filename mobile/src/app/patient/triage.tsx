@@ -3,8 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useSendCall } from '../../components/useSendCall';
 import { Btn, Card, Choice, Grid, H, P, PriorityBadge, Screen } from '../../components/ui';
-import { DEMO_LOCATION } from '../../core/geo';
-import { getLocation, type LocationResult } from '../../core/location';
+import { demoPosition, getLocation, type LocationResult } from '../../core/location';
 import { canSkipRedFlag, hasRedFlagQuestion, triage } from '../../core/triage';
 import type { Breathing, Category, TriageAnswers, YesNoUnknown } from '../../core/types';
 import { useT, type TKey } from '../../i18n';
@@ -144,7 +143,7 @@ export default function Triage() {
                 <Btn
                   label={t('useDemoLocation')}
                   variant="outline"
-                  onPress={() => setLoc({ position: DEMO_LOCATION, source: 'demo' })}
+                  onPress={() => setLoc({ position: demoPosition(), source: 'demo' })}
                 />
               ) : null}
             </>

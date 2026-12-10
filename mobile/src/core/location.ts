@@ -8,6 +8,18 @@ export interface LocationResult {
   source: 'gps' | 'last_known' | 'demo';
 }
 
+let demoPoint: LatLng = DEMO_LOCATION;
+/** The backend can move the demo point to its stage location (its demo volunteers are placed around it). */
+export function setDemoLocation(p: LatLng) {
+  demoPoint = p;
+}
+export function resetDemoLocation() {
+  demoPoint = DEMO_LOCATION;
+}
+export function demoPosition(): LatLng {
+  return demoPoint;
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
   return Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
@@ -17,10 +29,10 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | null> {
  * so a call is never blocked by GPS (indoor GPS on stage is unreliable).
  */
 export async function getLocation(forceDemo = false): Promise<LocationResult> {
-  if (forceDemo) return { position: DEMO_LOCATION, source: 'demo' };
+  if (forceDemo) return { position: demoPoint, source: 'demo' };
   try {
     const perm = await Location.requestForegroundPermissionsAsync();
-    if (perm.status !== 'granted') return { position: DEMO_LOCATION, source: 'demo' };
+    if (perm.status !== 'granted') return { position: demoPoint, source: 'demo' };
     const pos = await withTimeout(Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }), 8000);
     if (pos) {
       return {
@@ -40,5 +52,5 @@ export async function getLocation(forceDemo = false): Promise<LocationResult> {
   } catch {
     // permission or hardware error → demo fallback below
   }
-  return { position: DEMO_LOCATION, source: 'demo' };
+  return { position: demoPoint, source: 'demo' };
 }

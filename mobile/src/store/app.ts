@@ -17,7 +17,10 @@ export type Lang = 'tk' | 'ru';
 export interface Settings {
   lang: Lang;
   highContrast: boolean; // also enables large text
-  serverUrl: string; // '' = local simulation on the phone
+  serverUrl: string; // '' = local simulation on the phone, http://… = team backend, ws://… = mock server
+  patientActor: string; // backend demo actor used by this phone as caller
+  volunteerActor: string; // backend demo actor used by this phone as volunteer
+  demoPin: string;
   demoSpeed: number;
   simulateOffline: boolean;
   alwaysDemoLocation: boolean;
@@ -62,6 +65,9 @@ const defaults = {
     lang: 'tk' as Lang,
     highContrast: false,
     serverUrl: '',
+    patientActor: 'patient-1',
+    volunteerActor: 'volunteer-1',
+    demoPin: '2026',
     demoSpeed: 6,
     simulateOffline: false,
     alwaysDemoLocation: false,

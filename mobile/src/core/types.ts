@@ -87,6 +87,8 @@ export type QuickMessageKey =
   | 'cannot_speak'
   | 'getting_worse'
   | 'cpr_started'
+  | 'alone'
+  | 'child_present'
   // dispatcher → patient
   | 'disp_help_coming'
   | 'disp_start_cpr'
@@ -97,6 +99,7 @@ export interface ChatMessage {
   at: number;
   from: 'patient' | 'dispatcher';
   key: QuickMessageKey;
+  text?: string; // ready-made text from the backend, in the session language
 }
 
 /** What the patient sees about their call. Never contains crew or volunteer identities. */
@@ -107,12 +110,13 @@ export interface PatientCallView {
   suspectedArrest: boolean;
   patientLocation: LatLng;
   brigade?: { profile: BrigadeProfile; position: LatLng; etaMin: number };
-  volunteers: { role: VolunteerRole; phase: VolunteerPhase; position: LatLng; etaMin: number }[];
+  volunteers: { role: VolunteerRole; phase: VolunteerPhase; position: LatLng; etaMin: number; positionKnown?: boolean }[];
   aedOnScene: boolean;
   cprStartedAt?: number;
   hospitalName?: string;
   messages: ChatMessage[];
   locationSharingEnded: boolean;
+  simulated?: boolean; // positions come from the backend's demo movement simulator
   updatedAt: number;
 }
 

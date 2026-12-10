@@ -6,6 +6,8 @@ import { FirstAidCards } from '../../components/FirstAid';
 import { MapPanel } from '../../components/MapPanel';
 import type { MapPoint } from '../../components/mapTypes';
 import { useService } from '../../components/ServiceBridge';
+import { useRuntime } from '../../components/useConnection';
+import { BACKEND_PATIENT_MESSAGES } from '../../services/backendMap';
 import { Btn, Card, H, P, PriorityBadge, Screen } from '../../components/ui';
 import type { CallStatus, QuickMessageKey } from '../../core/types';
 import { useT, type TKey } from '../../i18n';
@@ -31,6 +33,8 @@ export default function Tracking() {
   const medicalId = useApp((s) => s.medicalId);
   const consentFamily = useApp((s) => s.consentFamily);
   const [worseSent, setWorseSent] = useState(false);
+  const error = useRuntime((s) => s.error);
+  const quickMessages = service.kind === 'api' ? BACKEND_PATIENT_MESSAGES : PATIENT_MESSAGES;
 
   if (!call) {
     return (
@@ -50,7 +54,7 @@ export default function Tracking() {
     points.push({ id: 'amb', kind: 'ambulance', position: view.brigade.position, label: t('ambulance') });
   }
   view?.volunteers.forEach((v, i) => {
-    if (v.phase !== 'on_scene' && v.phase !== 'released') {
+    if (v.phase !== 'on_scene' && v.phase !== 'released' && v.positionKnown !== false) {
       points.push({ id: `v${i}`, kind: v.role === 'aed_runner' ? 'aed' : 'volunteer', position: v.position, label: v.role === 'aed_runner' ? t('aed') : t('volunteer') });
     }
   });
@@ -66,6 +70,11 @@ export default function Tracking() {
   const cancel = () => {
     const go = () => {
       service.send({ type: 'call.cancel', callId: call.id });
+      if (service.kind === 'api') {
+        // the backend lets only the dispatcher cancel; be honest about it
+        if (Platform.OS === 'web') window.alert(t('callCancelLocal'));
+        else Alert.alert(t('cancelCall'), t('callCancelLocal'));
+      }
       finish();
     };
     if (Platform.OS === 'web') go();
@@ -75,6 +84,15 @@ export default function Tracking() {
   return (
     <Screen title={t('trackingTitle')} showBack={false} right={<Pressable onPress={() => router.replace('/')} hitSlop={12}><Text style={{ color: c.brand, fontSize: fs(15) }}>⌂</Text></Pressable>}>
       <PriorityBadge priority={priority} reasons={call.triage.reasons} />
+
+      {error && !finished ? (
+        <Card tone="danger">
+          <P>{t('callError')}</P>
+          <P muted size={12}>
+            {error}
+          </P>
+        </Card>
+      ) : null}
 
       {/* status stepper */}
       <Card>
@@ -105,13 +123,19 @@ export default function Tracking() {
         <Card tone="brand">
           {cprVol ? (
             <P>
-              ♥ {cprVol.phase === 'on_scene' || cprVol.phase === 'released' ? t('volunteerOnScene') : t('volunteerComing', { min: Math.max(1, Math.round(cprVol.etaMin)) })}
+              ♥{' '}
+              {cprVol.phase === 'on_scene' || cprVol.phase === 'released'
+                ? t('volunteerOnScene')
+                : cprVol.positionKnown === false
+                  ? t('volunteerAccepted')
+                  : t('volunteerComing', { min: Math.max(1, Math.round(cprVol.etaMin)) })}
             </P>
           ) : null}
           {aedVol ? (
             <P>⚡ {view?.aedOnScene ? t('aedOnScene') : t('aedComing', { min: Math.max(1, Math.round(aedVol.etaMin)) })}</P>
           ) : null}
           {view?.cprStartedAt ? <P muted>{t('cprStarted', { time: fmtTime(view.cprStartedAt) })}</P> : null}
+          {view?.simulated ? <P muted size={12}>{t('simulatedTag')}</P> : null}
         </Card>
       ) : null}
 
@@ -164,11 +188,11 @@ export default function Tracking() {
                 maxWidth: '85%',
               }}
             >
-              <Text style={{ fontSize: fs(15), color: c.ink }}>{t(`qm_${m.key}`)}</Text>
+              <Text style={{ fontSize: fs(15), color: c.ink }}>{m.text ?? t(`qm_${m.key}`)}</Text>
             </View>
           ))}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {PATIENT_MESSAGES.map((k) => (
+            {quickMessages.map((k) => (
               <Pressable
                 key={k}
                 accessibilityRole="button"
