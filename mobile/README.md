@@ -36,6 +36,8 @@ The backend team can replace it with the real system by implementing `src/servic
    or paste the key in the app: **Settings → Yandex Maps API key**.
 3. If you restrict the key by HTTP Referer, allow `https://altynminut.app/`.
 
+Keep the key out of git and out of chat: `.env` is git-ignored. Note that any key bundled into an app can be read from it, so restrict it by referrer and set a daily limit in the Yandex console.
+
 The map is the Yandex JavaScript API inside a WebView (works in Expo Go). Without a key, or without internet,
 the app falls back to the built-in map automatically. The web preview shows a schematic map.
 
@@ -68,12 +70,14 @@ Demo speed: Settings → ×1 / ×4 / ×6 / ×10 (default ×6: volunteers arrive 
 - "Ýagdaýy erbetleşdi" (got worse) → priority raised.
 - Medical ID stored only on the phone, sent per call only with consent; printable QR card; QR scanner.
 - Offline: call saved, coded SMS prepared (`expo-sms`; the user taps send), synced when back online.
+- **Family notification** (with consent): once the brigade is on the way, an SMS to the Medical ID contact is prepared — only where the patient is taken, no medical details.
+- **AED finder**: nearest defibrillators sorted by open-now and distance, walking time, map, and a route in Yandex Maps.
 
 **Volunteer**
 - Registration: student / nurse / doctor / village health worker, CPR certificate expiry (expired → never alerted).
 - Full-screen alert with vibration; sees only location, type and priority — never personal data.
 - Roles: first to accept does CPR; next is routed via the nearest open AED if that still beats the ambulance.
-- Mission map, "AED picked up" / "arrived", CPR metronome on scene, release when the ambulance arrives.
+- Mission map, **route in Yandex Maps** (walking), "AED picked up" / "arrived", CPR metronome on scene, release when the ambulance arrives.
 - Debrief with wellbeing check; CPR training mode (tap with each compression → too slow / good / too fast).
 
 **Languages:** Turkmen (default) and Russian — `src/i18n/tk.ts`, `src/i18n/ru.ts`. Have a native speaker proofread before the demo.
@@ -84,6 +88,7 @@ Demo speed: Settings → ×1 / ×4 / ×6 / ×10 (default ×6: volunteers arrive 
 mobile/
 ├── src/app/                 screens (Expo Router)
 │   ├── index.tsx            role choice + language
+│   ├── aed.tsx              nearest defibrillators (demo registry) + route
 │   ├── settings.tsx         language, accessibility, Yandex key, server, demo speed, offline test
 │   ├── patient/             index (SOS), triage, tracking, cpr, offline, medical-id, scan
 │   └── volunteer/           index (profile), alert, mission, debrief, training

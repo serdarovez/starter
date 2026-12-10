@@ -91,6 +91,8 @@ export default function PatientHome() {
         <Btn label={s.medicalId ? t('medicalIdEdit') : t('medicalIdCreate')} variant="outline" onPress={() => router.push('/patient/medical-id')} />
         <Btn label={t('scanQr')} variant="ghost" onPress={() => router.push('/patient/scan')} />
       </Card>
+
+      <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
     </Screen>
   );
 }

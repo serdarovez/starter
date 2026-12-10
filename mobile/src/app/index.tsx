@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View } from 'react-native';
 import { Card, P, Screen } from '../components/ui';
 import { useT } from '../i18n';
 import { useApp } from '../store/app';
@@ -24,6 +24,7 @@ export default function Home() {
       }
     >
       <View style={{ alignItems: 'center', marginTop: 12, marginBottom: 8 }}>
+        <Image source={require('../../assets/splash-icon.png')} style={{ width: 88, height: 88 }} accessibilityIgnoresInvertColors />
         <Text style={{ fontSize: fs(34), fontWeight: '900', color: c.ink }}>{t('appName')}</Text>
         <Text style={{ fontSize: fs(15), color: c.muted, textAlign: 'center', marginTop: 4 }}>{t('slogan')}</Text>
       </View>
@@ -65,6 +66,10 @@ export default function Home() {
         sub={mission ? t('vActiveMission') : t('roleVolunteerSub')}
         onPress={() => router.push(mission ? '/volunteer/mission' : '/volunteer')}
       />
+
+      <Pressable accessibilityRole="button" onPress={() => router.push('/aed')} style={{ paddingVertical: 14, alignItems: 'center' }}>
+        <Text style={{ color: c.brand, fontSize: fs(16), fontWeight: '700' }}>{t('aedLink')}</Text>
+      </Pressable>
 
       <Card style={{ marginTop: 8 }}>
         <P muted size={12}>

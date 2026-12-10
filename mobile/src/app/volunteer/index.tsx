@@ -114,6 +114,7 @@ export default function VolunteerHome() {
       </Card>
 
       <Btn label={`🫀 ${t('vTraining')}`} variant="outline" onPress={() => router.push('/volunteer/training')} />
+      <Btn label={t('aedLink')} variant="outline" onPress={() => router.push('/aed')} />
       <Btn
         label={t('vDemoAlert')}
         variant="ghost"

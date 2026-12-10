@@ -253,6 +253,27 @@ export const tk = {
   sReset: 'Ähli maglumatlary arassala',
   sResetConfirm: 'Ähli maglumatlar pozular. Dowam etmelimi?',
   sAbout: 'Prototip. Diňe synag maglumatlary. Hakyky ulanyşdan öň lukmançylyk, hukuk we howpsuzlyk barlagy gerek.',
+  // AED finder
+  aedTitle: 'Defibrillatorlar (AED)',
+  aedLink: '⚡ Ýakyndaky defibrillatorlar',
+  aedWhatIs: 'AED — ýüregi täzeden işletmäge kömek edýän awtomatik enjam. Ony islendik adam ulanyp biler: enjam sesli görkezme berýär.',
+  aedDemoNote: 'Demo: synag nokatlary. Hakyky ulgamda milli AED sanawy ulanylar.',
+  aedOpenNow: 'Häzir açyk',
+  aedClosedNow: 'Häzir ýapyk',
+  aedWalk: 'pyýada ~{min} min',
+  aedHours: '{from}–{to}',
+  aed24h: '24 sagat',
+  route: '🧭 Ýoly görkez (Yandex)',
+
+  // family notification
+  famTitle: '👪 Maşgalaňyza habar beriň',
+  famBody: '{contact} SMS alar — diňe nirä äkidilýändigi, lukmançylyk maglumatsyz.',
+  famSend: 'SMS taýýarla',
+  famSent: 'SMS taýýarlandy ✓',
+  famNoSms: 'Bu enjamda SMS ýok. Şu teksti iberiň:',
+  famDefaultName: 'Ýakynyňyz',
+  famSmsComing: 'Altyn Minut: {name} — tiz kömek çagyryldy, brigada ýolda.',
+  famSmsHospital: 'Altyn Minut: {name} — tiz kömek bilen «{hospital}» hassahanasyna äkidilýär.',
 } as const;
 
 export type Dict = { [K in keyof typeof tk]: string };

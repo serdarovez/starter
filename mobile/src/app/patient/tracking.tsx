@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { FamilyNotify } from '../../components/FamilyNotify';
 import { FirstAidCards } from '../../components/FirstAid';
 import { MapPanel } from '../../components/MapPanel';
 import type { MapPoint } from '../../components/mapTypes';
@@ -27,6 +28,8 @@ export default function Tracking() {
   const call = useApp((s) => s.activeCall);
   const view = useApp((s) => s.callView);
   const set = useApp((s) => s.set);
+  const medicalId = useApp((s) => s.medicalId);
+  const consentFamily = useApp((s) => s.consentFamily);
   const [worseSent, setWorseSent] = useState(false);
 
   if (!call) {
@@ -115,6 +118,17 @@ export default function Tracking() {
       {!finished && points.length > 0 ? <MapPanel points={points} /> : null}
 
       {!finished && arrest ? <Btn label={`♥ ${t('startCpr')}`} variant="danger" big onPress={() => router.push('/patient/cpr')} /> : null}
+
+      {!finished ? <Btn label={t('aedLink')} variant="ghost" onPress={() => router.push('/aed')} /> : null}
+
+      {consentFamily && medicalId?.emergencyContactPhone && status !== 'received' && status !== 'cancelled' ? (
+        <FamilyNotify
+          contactLabel={medicalId.emergencyContactLabel}
+          phone={medicalId.emergencyContactPhone}
+          patientName={medicalId.fullName}
+          hospitalName={view?.hospitalName}
+        />
+      ) : null}
 
       {!finished ? (
         <Btn

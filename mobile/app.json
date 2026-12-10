@@ -7,16 +7,23 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "tm.altynminut.app",
+      "infoPlist": {
+        "LSApplicationQueriesSchemes": [
+          "yandexmaps"
+        ]
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F766E",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "tm.altynminut.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -27,14 +34,23 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Altyn Minut uses your location so the ambulance and volunteers can find you."
+          "locationWhenInUsePermission": "Altyn Minut ýerleşişiňizi tiz kömege we meýletinçilere ugradýar. / Altyn Minut sends your location to the ambulance and volunteers."
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Altyn Minut uses the camera to scan Medical ID QR codes.",
+          "cameraPermission": "Lukmançylyk ID QR kodyny skanirlemek üçin. / To scan Medical ID QR codes.",
           "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0F766E"
         }
       ]
     ],

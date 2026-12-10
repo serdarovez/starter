@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { CprMetronome } from '../../components/Cpr';
 import { MapPanel } from '../../components/MapPanel';
+import { RouteButton } from '../../components/RouteButton';
 import type { MapPoint } from '../../components/mapTypes';
 import { useService } from '../../components/ServiceBridge';
 import { Btn, Card, H, P, Screen } from '../../components/ui';
@@ -40,6 +41,7 @@ export default function Mission() {
       </Card>
 
       {m.phase !== 'on_scene' ? <MapPanel points={points} /> : null}
+      {m.phase !== 'on_scene' ? <RouteButton from={m.position} to={m.phase === 'to_aed' && m.aed ? m.aed.position : m.patientLocation} /> : null}
 
       {runner && m.aed ? (
         <Card>
