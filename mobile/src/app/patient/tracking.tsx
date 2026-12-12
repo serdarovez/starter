@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
 import { Alert, Platform, Pressable, Text, View } from 'react-native';
 import { FamilyNotify } from '../../components/FamilyNotify';
@@ -94,7 +95,6 @@ export default function Tracking() {
           <Icon name="home" size={18} color={c.brand} />
         </Pressable>
       }>
-      <PriorityBadge priority={priority} reasons={call.triage.reasons} />
 
       {error && !finished ? (
         <Card tone="danger">
@@ -105,32 +105,54 @@ export default function Tracking() {
         </Card>
       ) : null}
 
-      {/* status stepper */}
-      <Card>
-        {STEPS.map((st, i) => {
-          const done = ORDER.indexOf(status) >= ORDER.indexOf(st.status);
-          return (
-            <View key={st.status} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: done ? c.ok : c.line, alignItems: 'center', justifyContent: 'center' }}>
-                {done ? <Icon name="check" size={13} color="#fff" strokeWidth={3.2} /> : <Text style={{ color: '#fff', fontSize: 12, fontWeight: '800' }}>{i + 1}</Text>}
-              </View>
-              <Text style={{ fontSize: fs(16), color: done ? c.ink : c.muted, fontWeight: done ? '700' : '400' }}>{t(st.label)}</Text>
+      {/* status hero */}
+      <View style={{ borderRadius: 26, overflow: 'hidden', shadowColor: finished ? '#0B1324' : c.danger, shadowOpacity: 0.25, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
+        <LinearGradient colors={finished ? (['#334155', '#0F172A'] as [string, string]) : c.dangerGrad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={finished ? 'checkCircle' : status === 'transporting' ? 'hospital' : 'ambulance'} size={26} color="#fff" />
             </View>
-          );
-        })}
-        {status === 'received' ? <P muted>{t('waitingDispatcher')}</P> : null}
-        {status === 'dispatched' && view?.brigade ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <Icon name="ambulance" size={28} color={c.danger} />
-            <Text style={{ fontSize: fs(26), fontWeight: '900', color: c.ink, flexShrink: 1 }}>
-              {t('ambulanceEta', { min: Math.max(1, Math.round(view.brigade.etaMin)) })}{' '}
-              <Text style={{ fontSize: fs(13), fontWeight: '400', color: c.muted }}>({t('estimate')})</Text>
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: fs(13), fontWeight: '700' }}>
+                {finished ? (status === 'cancelled' ? t('stCancelled') : t('stClosed')) : t(STEPS[Math.max(0, STEPS.findIndex((st) => st.status === status))].label)}
+              </Text>
+              {status === 'dispatched' && view?.brigade ? (
+                <Text style={{ color: '#fff', fontSize: fs(30), fontWeight: '900', letterSpacing: -0.5 }}>
+                  ~{Math.max(1, Math.round(view.brigade.etaMin))} min
+                  <Text style={{ fontSize: fs(13), fontWeight: '600', color: 'rgba(255,255,255,0.8)' }}>  {t('estimate')}</Text>
+                </Text>
+              ) : (
+                <Text style={{ color: '#fff', fontSize: fs(20), fontWeight: '900', letterSpacing: -0.3 }}>
+                  {status === 'received' ? t('waitingDispatcher') : finished ? t('trackingTitle') : t(STEPS[Math.max(0, STEPS.findIndex((st) => st.status === status))].label)}
+                </Text>
+              )}
+            </View>
           </View>
-        ) : null}
-        {view?.hospitalName ? <P icon="hospital">{t('hospital', { name: view.hospitalName })}</P> : null}
-        {finished ? <P muted>{status === 'cancelled' ? t('stCancelled') : t('stClosed')}</P> : null}
-      </Card>
+          {/* step progress */}
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {STEPS.map((st) => {
+              const done = ORDER.indexOf(status) >= ORDER.indexOf(st.status);
+              return <View key={st.status} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: done ? '#FFFFFF' : 'rgba(255,255,255,0.3)' }} />;
+            })}
+          </View>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {STEPS.map((st) => {
+              const done = ORDER.indexOf(status) >= ORDER.indexOf(st.status);
+              return (
+                <Text key={st.status} style={{ flex: 1, color: done ? '#fff' : 'rgba(255,255,255,0.6)', fontSize: fs(10), fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>
+                  {t(st.label)}
+                </Text>
+              );
+            })}
+          </View>
+        </LinearGradient>
+      </View>
+      <PriorityBadge priority={priority} reasons={call.triage.reasons} />
+      {view?.hospitalName ? (
+        <Card>
+          <P icon="hospital">{t('hospital', { name: view.hospitalName })}</P>
+        </Card>
+      ) : null}
 
       {/* volunteers — the "golden minutes" */}
       {!finished && (cprVol || aedVol || view?.cprStartedAt) ? (

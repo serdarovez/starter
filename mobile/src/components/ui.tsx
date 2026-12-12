@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Priority, TriageReason } from '../core/types';
 import { useT } from '../i18n';
 import { priorityColors, useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { useConnection } from './useConnection';
+import { effectiveServerUrl } from '../config';
+import { useApp } from '../store/app';
 
 export function Screen({
   title,
@@ -35,7 +38,7 @@ export function Screen({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: bg ?? c.bg }} edges={['top', 'bottom']}>
       {(title || showBack || right) && (
-        <View style={[styles.header, { borderBottomColor: c.line }]}>
+        <View style={styles.header}>
           {showBack ? (
             <Pressable
               accessibilityRole="button"
@@ -45,7 +48,7 @@ export function Screen({
               hitSlop={12}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={[{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }, styles.shadowSoft]}>
                   <Icon name="chevronLeft" size={20} color={c.brand} strokeWidth={2.6} />
                 </View>
               </View>
@@ -69,13 +72,14 @@ export function Screen({
 function ConnectionStrip() {
   const { t } = useT();
   const { c, fs } = useTheme();
-  const { offline, status } = useConnection();
+  const { offline, status, reason } = useConnection();
+  const server = useApp((s) => effectiveServerUrl(s.settings));
   if (offline) {
     return (
       <View accessibilityRole="alert" style={{ backgroundColor: c.warnSoft, paddingVertical: 8, paddingHorizontal: 16 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
           <Icon name="wifiOff" size={15} color={c.warn} />
-          <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '700', textAlign: 'center', flexShrink: 1 }}>{t('offlineBanner')}</Text>
+          <Text style={{ color: c.warn, fontSize: fs(13), fontWeight: '700', textAlign: 'center', flexShrink: 1 }}>{reason === 'server' ? t('connServerDown', { url: server.replace(/^https?:\/\//, '') }) : t('offlineBanner')}</Text>
         </View>
       </View>
     );
@@ -135,6 +139,7 @@ export function Btn({
   const { c, fs, borderWidth } = useTheme();
   const bg =
     variant === 'primary' ? c.brand : variant === 'danger' ? c.danger : variant === 'success' ? c.ok : 'transparent';
+  const grad = variant === 'primary' ? c.brandGrad : variant === 'danger' ? c.dangerGrad : variant === 'success' ? c.okGrad : null;
   const fg = color ?? (variant === 'outline' || variant === 'ghost' ? c.brand : '#FFFFFF');
   return (
     <Pressable
@@ -147,7 +152,9 @@ export function Btn({
         styles.btn,
         {
           backgroundColor: variant === 'outline' ? c.card : bg,
-          minHeight: big ? 72 : 56,
+          minHeight: big ? 68 : 56,
+          overflow: 'hidden' as const,
+          ...(grad && !disabled ? { shadowColor: bg, shadowOpacity: 0.28, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 4 } : null),
           borderWidth: variant === 'outline' ? Math.max(borderWidth, 1.5) : 0,
           borderColor: c.brand,
           opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
@@ -155,6 +162,7 @@ export function Btn({
         style,
       ]}
     >
+      {grad ? <LinearGradient colors={grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
         {icon ? <Icon name={icon} size={big ? 22 : 19} color={fg} /> : null}
         <Text style={{ color: fg, fontSize: fs(big ? 20 : 17), fontWeight: '700', textAlign: 'center', flexShrink: 1 }}>{label}</Text>
@@ -312,12 +320,91 @@ export function Grid({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   scroll: { padding: 16, gap: 12, paddingBottom: 40 },
-  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, paddingTop: 6, paddingBottom: 6 },
   backBtn: { width: 90, minHeight: 36, justifyContent: 'center' },
-  btn: { borderRadius: 16, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
-  card: { borderRadius: 16, padding: 16, gap: 8 },
-  choice: { width: '47%', flexGrow: 1, minHeight: 120, borderRadius: 16, padding: 12, alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 12, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: 22, padding: 18, gap: 8 },
+  choice: { width: '47%', flexGrow: 1, minHeight: 124, borderRadius: 22, padding: 12, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  shadow: { shadowColor: '#0F172A', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 },
+  shadow: { shadowColor: '#0B1324', shadowOpacity: 0.07, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   shadowSoft: { shadowColor: '#0F172A', shadowOpacity: 0.05, shadowRadius: 8, shadowOffset: { width: 0, height: 2 }, elevation: 1 },
 });
+
+const native = Platform.OS !== 'web';
+
+/** Soft expanding rings behind the SOS button: draws the eye without flashing. */
+export function PulseRings({ size, color, rings = 2 }: { size: number; color: string; rings?: number }) {
+  const anims = useRef(Array.from({ length: rings }, () => new Animated.Value(0))).current;
+  useEffect(() => {
+    const loops = anims.map((a, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay((i * 2400) / rings),
+          Animated.timing(a, { toValue: 1, duration: 2400, easing: Easing.out(Easing.quad), useNativeDriver: native }),
+          Animated.timing(a, { toValue: 0, duration: 0, useNativeDriver: native }),
+        ]),
+      ),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [anims, rings]);
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+      {anims.map((a, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: 'absolute',
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: color,
+            opacity: a.interpolate({ inputRange: [0, 1], outputRange: [0.35, 0] }),
+            transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] }) }],
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Large tappable card with a gradient background (home actions). */
+export function GradientCard({
+  colors,
+  onPress,
+  accessibilityLabel,
+  children,
+  style,
+}: {
+  colors: [string, string];
+  onPress: () => void;
+  accessibilityLabel: string;
+  children: ReactNode;
+  style?: ViewStyle;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [
+        { borderRadius: 26, overflow: 'hidden', shadowColor: colors[1], shadowOpacity: 0.3, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6, transform: [{ scale: pressed ? 0.985 : 1 }] },
+        style,
+      ]}
+    >
+      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20 }}>
+        {children}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+/** Small uppercase label above a group of items. */
+export function SectionLabel({ children }: { children: ReactNode }) {
+  const { c, fs } = useTheme();
+  return (
+    <Text style={{ fontSize: fs(12), fontWeight: '800', color: c.muted, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 10, marginLeft: 4 }}>
+      {children}
+    </Text>
+  );
+}

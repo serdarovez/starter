@@ -48,6 +48,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react-native';
+import { Platform } from 'react-native';
 import { useTheme } from '../theme';
 
 /** Every icon the app uses, by meaning. Add new ones here so screens never import icons directly. */
@@ -125,8 +126,7 @@ export function Icon({
       color={color ?? c.ink}
       strokeWidth={strokeWidth}
       fill={fill ?? 'none'}
-      accessible={false}
-      importantForAccessibility="no"
+      {...(Platform.OS === 'web' ? {} : { accessible: false, importantForAccessibility: 'no' as const })}
     />
   );
 }

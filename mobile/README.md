@@ -23,8 +23,8 @@ That's it: the app runs a **built-in simulation** (dispatcher, ambulances, hospi
 
 | Mode | When | Settings → Server address |
 |---|---|---|
-| **On the phone** | One phone, no server, works without internet | no `EXPO_PUBLIC_API_URL` (or `local` in developer options) |
-| **Team backend** (real system) | Phones + dispatcher/crew/hospital screens on stage | built in via `EXPO_PUBLIC_API_URL` (or developer options) |
+| **Team backend** (default) | Phones + dispatcher/crew/hospital screens on stage | automatic with `npx expo start` (the laptop running Expo, port 3001); or `EXPO_PUBLIC_API_URL` |
+| **On the phone** | One phone, no server, works without internet | `local` in developer options (or a release build without `EXPO_PUBLIC_API_URL`) |
 | **Mock server** | Several phones, no backend running | `ws://<laptop-ip>:8787` in developer options (`npm run mock-server`) |
 
 ## Connect to the team backend (`../backend`)
@@ -39,12 +39,14 @@ That's it: the app runs a **built-in simulation** (dispatcher, ambulances, hospi
    ```
    On Windows PowerShell: `$env:HOST="0.0.0.0"; npm start`. You can also put `HOST=0.0.0.0` in `backend/.env`.
 2. **Find the laptop's Wi-Fi IP:** `ipconfig` (Windows) or `ipconfig getifaddr en0` (Mac), e.g. `192.168.0.10`. Allow Node through the firewall when Windows asks.
-3. **Build the address into the app** — in `mobile/.env`:
+3. **Start the app on the same laptop:** `npx expo start` and scan the QR code. **Nothing to configure:** in
+   development the app connects to the backend on the laptop that serves it (`http://<that laptop>:3001`).
+   If the backend runs on another computer, or for release builds, set the address in `mobile/.env` and restart `npx expo start -c`:
    ```
    EXPO_PUBLIC_API_URL=http://192.168.0.10:3001
    ```
-   Restart `npx expo start -c`. Every phone now connects by itself; there is nothing to type on the phones.
-   The connection status line disappears when everything is fine and only shows up when the phone is offline or reconnecting.
+   The connection line disappears when everything is fine. If the backend cannot be reached, a yellow banner says
+   "Serwer elýeterli däl (…)": check that the backend runs with `HOST=0.0.0.0` and that the firewall allows port 3001.
 4. **Accounts** (Settings → *Hasap*):
    - Caller: each phone uses `EXPO_PUBLIC_DEFAULT_PATIENT_ID` (default `patient-1`) until someone signs in with their own account.
      Calling for help never requires signing in first.

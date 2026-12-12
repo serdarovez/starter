@@ -23,6 +23,7 @@ export const ru: Dict = {
 
   connLocal: 'Режим симуляции — сервер не задан',
   connConnected: 'Подключено к серверу',
+  connServerDown: 'Сервер недоступен ({url}). Вызов уйдёт по SMS.',
   connConnecting: 'Подключение…',
   connDisconnected: 'Нет связи',
   offlineBanner: 'Нет интернета — можно вызвать по SMS',

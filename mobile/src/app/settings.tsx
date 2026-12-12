@@ -3,7 +3,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { Alert, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { Btn, Card, P, Screen, ToggleRow } from '../components/ui';
 import { useRuntime } from '../components/useConnection';
-import { APP_VERSION, BUILD_API_URL, DEFAULT_PATIENT_ID, effectiveServerUrl } from '../config';
+import { APP_VERSION, DEFAULT_API_URL, DEFAULT_PATIENT_ID, effectiveServerUrl } from '../config';
 import { checkBackend } from '../services/api';
 import { serviceMode } from '../services';
 import { useT } from '../i18n';
@@ -100,7 +100,7 @@ export default function SettingsScreen() {
             onChangeText={setUrl}
             onBlur={() => setSettings({ serverUrl: url.trim() })}
             onSubmitEditing={() => setSettings({ serverUrl: url.trim() })}
-            placeholder={BUILD_API_URL || t('sServerHint')}
+            placeholder={DEFAULT_API_URL || t('sServerHint')}
             placeholderTextColor={c.muted}
             autoCapitalize="none"
             autoCorrect={false}
@@ -108,7 +108,7 @@ export default function SettingsScreen() {
             style={input}
           />
           <P muted size={12}>
-            {BUILD_API_URL ? t('sServerBuild', { url: BUILD_API_URL }) : t('sServerNoBuild')}
+            {DEFAULT_API_URL ? t('sServerBuild', { url: DEFAULT_API_URL }) : t('sServerNoBuild')}
           </P>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Btn label={t('save')} variant="outline" onPress={() => setSettings({ serverUrl: url.trim() })} style={{ flex: 1 }} />

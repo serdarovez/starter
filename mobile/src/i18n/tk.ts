@@ -23,6 +23,7 @@ export const tk = {
   // connection
   connLocal: 'Simulýasiýa tertibi — serwer sazlanmadyk',
   connConnected: 'Serwere birikdi',
+  connServerDown: 'Serwer elýeterli däl ({url}). Çagyryş SMS arkaly iberiler.',
   connConnecting: 'Birikýär…',
   connDisconnected: 'Baglanyşyk ýok',
   offlineBanner: 'Internet ýok — SMS arkaly çagyryp bilersiňiz',
