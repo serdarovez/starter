@@ -90,7 +90,7 @@ export default function Tracking() {
           accessibilityLabel={t('home')}
           onPress={() => router.replace('/')}
           hitSlop={10}
-          style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}
+          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.brandSoft, alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="home" size={18} color={c.brand} />
         </Pressable>
@@ -139,7 +139,7 @@ export default function Tracking() {
             {STEPS.map((st) => {
               const done = ORDER.indexOf(status) >= ORDER.indexOf(st.status);
               return (
-                <Text key={st.status} style={{ flex: 1, color: done ? '#fff' : 'rgba(255,255,255,0.6)', fontSize: fs(10), fontWeight: '700', textAlign: 'center' }} numberOfLines={2}>
+                <Text key={st.status} style={{ flex: 1, color: done ? '#fff' : 'rgba(255,255,255,0.6)', fontSize: fs(12), fontWeight: '700', textAlign: 'center' }} numberOfLines={3}>
                   {t(st.label)}
                 </Text>
               );

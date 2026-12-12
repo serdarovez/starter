@@ -46,6 +46,7 @@ interface State {
   cannotSpeak: boolean;
   medicalId?: MedicalIdSummary;
   scannedMedicalId?: MedicalIdSummary; // from someone else's QR card (not persisted)
+  scannedQrPayload?: string; // raw AM1 payload of that card, sent to the backend as qrPayload
   consentMedical: boolean;
   consentFamily: boolean;
   activeCall?: NewCall;
@@ -124,6 +125,7 @@ export const useApp = create<State>()(
           ...defaults,
           medicalId: undefined,
           scannedMedicalId: undefined,
+          scannedQrPayload: undefined,
           activeCall: undefined,
           callView: undefined,
           volunteer: undefined,

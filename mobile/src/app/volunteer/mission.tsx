@@ -9,6 +9,7 @@ import { Btn, Card, H, P, Screen } from '../../components/ui';
 import { useTheme } from '../../theme';
 import { useT } from '../../i18n';
 import { useApp } from '../../store/app';
+import { useMissionGps } from '../../components/useMissionGps';
 
 export default function Mission() {
   const { t } = useT();
@@ -20,6 +21,7 @@ export default function Mission() {
   useEffect(() => {
     if (!mission && !useApp.getState().lastMission) router.replace('/volunteer');
   }, [mission]);
+  useMissionGps(mission?.callId, !!mission && mission.phase !== 'on_scene');
 
   if (!mission || !volunteer) return null;
   const m = mission;

@@ -252,6 +252,7 @@ export class ApiService implements EmergencyService {
   private released = new Set<string>();
   private stage?: LatLng;
   private current: ConnectionStatus = 'connecting';
+  private lastPositionSent: Record<string, number> = {};
 
   constructor(
     private cfg: ApiConfig,
@@ -550,6 +551,15 @@ export class ApiService implements EmergencyService {
       case 'volunteer.debrief':
         void this.volunteerCommand(msg.callId, 'debrief', { wellbeing: msg.wellbeing });
         break;
+      case 'volunteer.position': {
+        this.device = msg.position;
+        // the backend shows the responder to the dispatcher and the caller; at most every 5 s per mission
+        const now = Date.now();
+        if (!this.missionJson[msg.callId] || now - (this.lastPositionSent[msg.callId] ?? 0) < 5000) break;
+        this.lastPositionSent[msg.callId] = now;
+        void this.volunteerCommand(msg.callId, 'location', { lat: msg.position.lat, lng: msg.position.lng });
+        break;
+      }
       case 'demo.trigger_alert':
         void this.triggerDemoCall();
         break;

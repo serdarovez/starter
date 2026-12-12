@@ -45,7 +45,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "mock-server": "tsx mock-server/server.ts",
-    "test": "tsx --test src/core/*.test.ts src/sim/*.test.ts src/services/*.test.ts"
+    "test": "tsx --test src/core/*.test.ts src/sim/*.test.ts src/services/*.test.ts",
+    "stage": "node scripts/stage-console.mjs"
   },
   "private": true
 }

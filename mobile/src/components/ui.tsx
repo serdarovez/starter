@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { Priority, TriageReason } from '../core/types';
 import { useT } from '../i18n';
@@ -48,7 +48,7 @@ export function Screen({
               hitSlop={12}
             >
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={[{ width: 38, height: 38, borderRadius: 19, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }, styles.shadowSoft]}>
+                <View style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center' }, styles.shadowSoft]}>
                   <Icon name="chevronLeft" size={20} color={c.brand} strokeWidth={2.6} />
                 </View>
               </View>
@@ -332,10 +332,29 @@ const styles = StyleSheet.create({
 
 const native = Platform.OS !== 'web';
 
+/** True when the user asked the system to reduce motion (iOS/Android setting, prefers-reduced-motion on web). */
+export function useReducedMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((v) => alive && setReduce(v))
+      .catch(() => {});
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+  return reduce;
+}
+
 /** Soft expanding rings behind the SOS button: draws the eye without flashing. */
 export function PulseRings({ size, color, rings = 2 }: { size: number; color: string; rings?: number }) {
   const anims = useRef(Array.from({ length: rings }, () => new Animated.Value(0))).current;
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
+    if (reduceMotion) return; // respect the system "reduce motion" setting
     const loops = anims.map((a, i) =>
       Animated.loop(
         Animated.sequence([
@@ -347,7 +366,8 @@ export function PulseRings({ size, color, rings = 2 }: { size: number; color: st
     );
     loops.forEach((l) => l.start());
     return () => loops.forEach((l) => l.stop());
-  }, [anims, rings]);
+  }, [anims, rings, reduceMotion]);
+  if (reduceMotion) return null;
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
       {anims.map((a, i) => (

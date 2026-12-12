@@ -132,6 +132,10 @@ export function toCaseBody(call: NewCall, offline: boolean, now = Date.now()): R
     return body; // the backend refuses medical data on the offline sync path
   }
   if (call.channel === 'qr') body.source = 'qr';
+  if (call.channel === 'qr' && call.qrPayload) {
+    body.qrPayload = call.qrPayload; // the backend decodes the sticker itself (consent = the sticker owner's)
+    return body;
+  }
   if (call.medicalId) {
     body.medicalIdConsent = true;
     body.medicalId = toBackendMedicalId(call.medicalId);

@@ -44,7 +44,8 @@ export default function Home() {
               accessibilityLabel={l === 'tk' ? 'Türkmen' : 'Русский'}
               accessibilityState={{ selected: lang === l }}
               onPress={() => setSettings({ lang: l })}
-              style={{ paddingHorizontal: 11, paddingVertical: 7, borderRadius: 999, backgroundColor: lang === l ? c.ink : 'transparent' }}
+              hitSlop={{ top: 8, bottom: 8, left: 2, right: 2 }}
+              style={{ paddingHorizontal: 12, paddingVertical: 9, borderRadius: 999, backgroundColor: lang === l ? c.ink : 'transparent' }}
             >
               <Text style={{ color: lang === l ? '#fff' : c.muted, fontWeight: '800', fontSize: fs(12) }}>{l.toUpperCase()}</Text>
             </Pressable>
@@ -55,7 +56,7 @@ export default function Home() {
           accessibilityLabel={t('settings')}
           onPress={() => router.push('/settings')}
           hitSlop={10}
-          style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...softShadow }}
+          style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', ...softShadow }}
         >
           <Icon name="settings" size={20} color={c.ink} />
         </Pressable>

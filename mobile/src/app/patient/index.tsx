@@ -84,7 +84,7 @@ export default function PatientHome() {
         <Card tone="brand">
           <H size={16}>{t('scannedFrom')}</H>
           <MedicalSummary m={s.scannedMedicalId} />
-          <Btn label={t('close')} variant="ghost" onPress={() => s.set({ scannedMedicalId: undefined })} />
+          <Btn label={t('close')} variant="ghost" onPress={() => s.set({ scannedMedicalId: undefined, scannedQrPayload: undefined })} />
         </Card>
       ) : null}
 

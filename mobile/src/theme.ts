@@ -9,7 +9,7 @@ const base = {
   line: '#E3E8EF',
   brand: '#0F766E',
   brandSoft: '#D5F5EE',
-  danger: '#E11D2E',
+  danger: '#DC2626',
   dangerSoft: '#FDE4E6',
   warn: '#B45309',
   warnSoft: '#FEF3C7',
@@ -18,9 +18,10 @@ const base = {
   onDanger: '#FFFFFF',
   onBrand: '#FFFFFF',
   // gradients (start → end) and accent tints for tiles
-  brandGrad: ['#14B8A6', '#0F766E'] as [string, string],
-  dangerGrad: ['#FF4D5E', '#C8102E'] as [string, string],
-  okGrad: ['#22C55E', '#15803D'] as [string, string],
+  // every stop keeps white text at >= 4.5:1 (WCAG AA for normal text)
+  brandGrad: ['#0F766E', '#0B4F4A'] as [string, string],
+  dangerGrad: ['#DC2626', '#991B1B'] as [string, string],
+  okGrad: ['#15803D', '#14532D'] as [string, string],
   blue: '#2563EB',
   blueSoft: '#E0EAFF',
   violet: '#7C3AED',
