@@ -85,7 +85,7 @@ Type `r` before the next run.
 
 | Problem | Fix |
 |---|---|
-| Phone shows "Serwer elýeterli däl" | Backend not running or not on `HOST=0.0.0.0`, firewall, or phone on another Wi-Fi |
+| Phone shows "Serwer elýeterli däl" | Backend not running or not on `HOST=0.0.0.0`, firewall, or phone on another Wi-Fi. Started Expo with `--tunnel`? Then set `EXPO_PUBLIC_API_URL=http://<laptop-ip>:3001` in `mobile/.env` and restart Expo |
 | Volunteers don't ring | Demo location not ON on Phone 1; volunteer not signed in or "Häzir" OFF; type `r` and retry |
 | Stage console says "No open call" | Press SOS on Phone 1 first |
 | Anything else | Type `r`, restart the run. Last resort: play the backup recording |

@@ -15,7 +15,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with Expo Go (Android) or the Camera app (iPhone). Phone and laptop must be on the same Wi-Fi; if the venue Wi-Fi blocks devices from seeing each other, use `npx expo start --tunnel` or your own portable router.
+Scan the QR code with Expo Go (Android) or the Camera app (iPhone). Phone and laptop must be on the same Wi-Fi; if the venue Wi-Fi blocks devices from seeing each other, use your own portable router, or `npx expo start --tunnel`. With `--tunnel` the app cannot find the backend by itself: put `EXPO_PUBLIC_API_URL=http://<laptop-ip>:3001` in `mobile/.env` (find the IP with `ipconfig`) and restart Expo.
 
 That's it: the app runs a **built-in simulation** (dispatcher, ambulances, hospital, extra volunteers), so one phone is enough for the full demo.
 
